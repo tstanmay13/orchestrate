@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.1.11 — 2026-12-07
+- Required review: a PR that needs another team's review goes under Waiting on review as soon as the orchestrator decides so, marked `(not requested yet)` until the request goes out. Sending it for review is no longer a For you item, because the PR waits on others.
 ## 0.1.10 — 2026-12-07
 - Required review: when the profile doesn't say whether a PR needs another team's review, the orchestrator decides itself and reports the decision with its reason, instead of asking the human first.
 ## 0.1.9 — 2026-12-07

@@ -5,7 +5,7 @@ disable-model-invocation: true
 argument-hint: "<goal, ticket, 'mini <goal>' or 'resume <run>'>"
 license: MIT
 metadata:
-  version: 0.1.10
+  version: 0.1.11
 ---
 
 # orchestrate
@@ -96,8 +96,8 @@ Longer context goes in `plan.md` or the reports, not in the cell. Tools use thes
 - **One line per action,** starting with the verb: `- Approve and merge #18791 — prod alerts, must land before #18784 [U3]`. No duplicate of a unit row, no run-wide prose.
 
 **Required review.** Some PRs can't merge until a particular person or team approves them; the human merges the rest themselves. The profile's **Required review** section says which is which. When it doesn't cover a PR, decide yourself when the unit reaches `ready`, from what the repo shows (CODEOWNERS, the area the PR touches, the profile's rules for similar PRs). Don't ask first: put the PR where your decision says, record it in the unit's status, and say it in your next report in one line, with the reason ("#N is under Waiting on review: it changes Platform-owned middleware"), so the human can correct it. For a PR that needs one:
-1. Sending it to the reviewer is the human's action: `- Send #20609 to Platform for review — Valkey idempotency [U1]` under For you, unless the profile lets workers request the review.
-2. Once it has been sent, the unit's status becomes `in-review: <who>`, and the PR gets one line under `## Waiting on review`. It is not under For you: it waits on others, not on the human.
+1. From the moment you decide it needs one, the unit's status is `in-review: <who>` and the PR has one line under `## Waiting on review`, never under For you: it waits on others, even before the review is requested. Until it has been requested, end the line with `(not requested yet)`; requesting it is the human's unless the profile lets workers do it, and the human sees it in the review list, not as a need.
+2. When the request has gone out, drop `(not requested yet)`.
 3. When the review approves (the merge watcher sees it), remove the line and add `- Merge #20609 …` under For you. A review that asks for changes sends the unit back to `fix`.
 
 A PR the human may merge without another review goes straight to `- Merge #N …` (or `Approve and merge`) under For you. Keep the `## Waiting on review` heading even when it is empty.
