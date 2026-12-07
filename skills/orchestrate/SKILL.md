@@ -5,7 +5,7 @@ disable-model-invocation: true
 argument-hint: "<goal, ticket, 'mini <goal>' or 'resume <run>'>"
 license: MIT
 metadata:
-  version: 0.1.9
+  version: 0.1.10
 ---
 
 # orchestrate
@@ -95,7 +95,7 @@ Longer context goes in `plan.md` or the reports, not in the cell. Tools use thes
 - **It is not waiting on someone else.** A teammate's review, CI, a verifier or a runner are not the human's actions. Name them in the unit's status (`waiting: Miroslav's review`), never under For you.
 - **One line per action,** starting with the verb: `- Approve and merge #18791 — prod alerts, must land before #18784 [U3]`. No duplicate of a unit row, no run-wide prose.
 
-**Required review.** Some PRs can't merge until a particular person or team approves them; the human merges the rest themselves. The profile's **Required review** section says which is which. When it doesn't cover a PR, ask the human once, when the unit reaches `ready`, and record the answer in the unit's status. For a PR that needs one:
+**Required review.** Some PRs can't merge until a particular person or team approves them; the human merges the rest themselves. The profile's **Required review** section says which is which. When it doesn't cover a PR, decide yourself when the unit reaches `ready`, from what the repo shows (CODEOWNERS, the area the PR touches, the profile's rules for similar PRs). Don't ask first: put the PR where your decision says, record it in the unit's status, and say it in your next report in one line, with the reason ("#N is under Waiting on review: it changes Platform-owned middleware"), so the human can correct it. For a PR that needs one:
 1. Sending it to the reviewer is the human's action: `- Send #20609 to Platform for review — Valkey idempotency [U1]` under For you, unless the profile lets workers request the review.
 2. Once it has been sent, the unit's status becomes `in-review: <who>`, and the PR gets one line under `## Waiting on review`. It is not under For you: it waits on others, not on the human.
 3. When the review approves (the merge watcher sees it), remove the line and add `- Merge #20609 …` under For you. A review that asks for changes sends the unit back to `fix`.

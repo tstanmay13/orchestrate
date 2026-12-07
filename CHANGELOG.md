@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.1.10 — 2026-12-07
+- Required review: when the profile doesn't say whether a PR needs another team's review, the orchestrator decides itself and reports the decision with its reason, instead of asking the human first.
 ## 0.1.9 — 2026-12-07
 - Rex: the lead names its own window `lead`, and worker windows get short labels (the unit id, `verifier`, `runner`), so each run reads as one tidy group in Rex's sidebar. The run is the session's name, so labels never repeat it or the date.
 ## 0.1.8 — 2026-12-07

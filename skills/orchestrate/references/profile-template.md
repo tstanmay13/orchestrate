@@ -36,7 +36,7 @@ Orchestrator: <model, effort>   Implementers: <model, effort>   Verifier: <model
 <Review steps before a human sees a PR, and who runs them>
 
 ## Required review
-<Which PRs need an approval from a particular person or team before they can merge (paths, areas, labels), and who; every other PR the human merges without one. Leave empty to be asked per PR.>
+<Which PRs need an approval from a particular person or team before they can merge (paths, areas, labels), and who; every other PR the human merges without one. Where it is silent, the orchestrator decides per PR and reports its decision.>
 
 ## Tickets
 <Tracker, when to comment, status rules, where to file out-of-scope findings>
