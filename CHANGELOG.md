@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.7 — 2026-12-07
+- Rex: the `**Rex session:**` line in state.md also names the lead's own block (`· lead <REX_BLOCK>`), so tools can find the orchestrator among the run's panes.
+
 ## 0.1.6 — 2026-12-07
 - Rex: the orchestrator records its run's session (`**Rex session:** <label> (<session_id>)`) in state.md at the start and passes `-s <session_id>` to every `rex` command. A pane the human moves into another session acts as part of that session, so commands without `-s` lost the run's workers and `rex session inspect` reported the wrong slug.
 - Rex: the orchestrator creates worktrees and opens worker windows itself, also for a worktree in a second repository.
