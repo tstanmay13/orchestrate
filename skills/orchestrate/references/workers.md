@@ -45,11 +45,12 @@ When the orchestrator runs inside a terminal manager that can open windows, star
 **Rex** (`REX_BLOCK` is set in the environment). The human may move the orchestrator's pane into another session to answer it there, so its current session is not the run's session. Name the run's session explicitly on every command.
 
 - **At the start of a run**, read the session once with `rex session inspect --json` and record its `session_id` and `label` in `state.md` as `**Rex session:** <label> (<session_id>) · lead <REX_BLOCK>`, where `<REX_BLOCK>` is your own pane's block id. The `label` is the run's slug, and the lead block is how the human's tools find you among the run's panes. On `resume`, read the recorded line and never derive it again: if the pane has been moved, `rex session inspect` reports the session it was moved to.
+- **Keep the session readable in the sidebar.** At the start of a run, name your own window `lead`: `rex window rename -s <session_id> lead` (with no WINDOW, Rex renames the window holding your pane). Worker windows get short labels: an implementer's is its unit id (`U1`, `W1a`), the verifier's `verifier`, the runner's `runner`, a second one `verifier-2`. The run is already the session's name, so never repeat it or the date in a window label.
 - **Pass `-s <session_id>` to every `rex` command**: `window new`, `send`, `send-key`, `capture`, `window ls` and `window close`. Without it, Rex looks only in the session the orchestrator's pane is in right now, and does not find the run's workers if the pane has been moved.
-- Start a worker as a window named after its unit, in the run's session:
+- Start a worker as a window with its short label (above), in the run's session:
 
   ```sh
-  rex window new -s <session_id> <unit> --focus=false --cwd "<worktree>" --interactive --keep-open -- \
+  rex window new -s <session_id> <label> --focus=false --cwd "<worktree>" --interactive --keep-open -- \
     claude -n "<run>-<unit>" "Read <profile> and <brief>. Work only in <worktree>. Write your report to <report> following <report-contract>."
   ```
 

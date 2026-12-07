@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.1.9 — 2026-12-07
+- Rex: the lead names its own window `lead`, and worker windows get short labels (the unit id, `verifier`, `runner`), so each run reads as one tidy group in Rex's sidebar. The run is the session's name, so labels never repeat it or the date.
 ## 0.1.8 — 2026-12-07
 - Required review: a PR that needs an approval from a particular person or team before it can merge waits under a new `## Waiting on review` section in state.md, with the status word `in-review: <who>`, instead of under For you. It is not the human's action: they send it for review (a For you item), then it waits on others, then `Merge #N` becomes a For you item once it is approved. PRs the human may merge alone go straight to `Merge #N`. The profile's new **Required review** section says which PRs need one; without it the orchestrator asks per PR.
 ## 0.1.7 — 2026-12-07
