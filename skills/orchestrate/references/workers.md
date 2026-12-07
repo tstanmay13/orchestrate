@@ -42,21 +42,22 @@ Existing interactive Claude sessions may live in terminal tabs and not appear in
 
 When the orchestrator runs inside a terminal manager that can open windows, start each interactive worker as a visible window in the orchestrator's own session, rather than as a hidden background process. The human then sees every worker of the run as one group. A worker window still follows the shared contract: confirm startup, record its handle, and send it work only after checking the session, worktree and branch.
 
-**Rex** (`REX_BLOCK` is set in the environment). Commands with no session argument act on the session that contains `REX_BLOCK`, which is the orchestrator's own session.
+**Rex** (`REX_BLOCK` is set in the environment). The human may move the orchestrator's pane into another session to answer it there, so its current session is not the run's session. Name the run's session explicitly on every command.
 
-- The session name is the `label` field of `rex session inspect --json`. Use it as the run's slug.
-- Start a worker as a window named after its unit:
+- **At the start of a run**, read the session once with `rex session inspect --json` and record its `session_id` and `label` in `state.md` as `**Rex session:** <label> (<session_id>)`. The `label` is the run's slug. On `resume`, read the recorded line and never derive it again: if the pane has been moved, `rex session inspect` reports the session it was moved to.
+- **Pass `-s <session_id>` to every `rex` command**: `window new`, `send`, `send-key`, `capture`, `window ls` and `window close`. Without it, Rex looks only in the session the orchestrator's pane is in right now, and does not find the run's workers if the pane has been moved.
+- Start a worker as a window named after its unit, in the run's session:
 
   ```sh
-  rex window new <unit> --focus=false --cwd "<worktree>" --interactive --keep-open -- \
+  rex window new -s <session_id> <unit> --focus=false --cwd "<worktree>" --interactive --keep-open -- \
     claude -n "<run>-<unit>" "Read <profile> and <brief>. Work only in <worktree>. Write your report to <report> following <report-contract>."
   ```
 
-  Add `--model <model>` when the profile names one. `--focus=false` leaves the human on the window they are using.
+  Create the worktree first, in whichever repo the unit works in (`git -C <repo> worktree add ...`), and run that yourself as well. A worktree in a second repository is no reason to hand the human a command. Add `--model <model>` when the profile names one. `--focus=false` leaves the human on the window they are using.
 - Record `window_id` and `block_ids[0]` from `rex window new --json` in the `## Workers` table as the worker's handle.
-- Send a correction with `rex send -b <block> "<text>"`, then `rex send-key -b <block> enter`. Read a worker's screen with `rex capture -b <block>`.
+- Send a correction with `rex send -s <session_id> -b <block> "<text>"`, then `rex send-key -s <session_id> -b <block> enter`. Read a worker's screen with `rex capture -s <session_id> -b <block>`.
 - The worker's status (working, blocked, done) shows in Rex's Activity sidebar, so a blocked worker is visible without polling its screen.
-- Close a finished worker with `rex window close <window>`. Close only windows this run opened.
+- Close a finished worker with `rex window close -s <session_id> <window>`. Close only windows this run opened.
 
 ## When workers are unavailable
 

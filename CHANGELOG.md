@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6 — 2026-12-07
+- Rex: the orchestrator records its run's session (`**Rex session:** <label> (<session_id>)`) in state.md at the start and passes `-s <session_id>` to every `rex` command. A pane the human moves into another session acts as part of that session, so commands without `-s` lost the run's workers and `rex session inspect` reported the wrong slug.
+- Rex: the orchestrator creates worktrees and opens worker windows itself, also for a worktree in a second repository.
+
 ## 0.1.5 — 2026-12-07
 - Terminal managers: inside Rex, workers open as visible windows in the orchestrator's session (`rex window new`), and the run's slug is the session's name, so the run's status shows on that session. references/workers.md has the commands.
 - `## For you` in state.md replaces the `**Needs you:**` line: only actions the human alone can take right now, nothing in front of them, not waiting on someone else, one verb-first line each, removed as soon as the action is seen. Tools alert only on this section. sweep.py reads it (and old Needs you lines).
