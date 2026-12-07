@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.1.8 — 2026-12-07
+- Required review: a PR that needs an approval from a particular person or team before it can merge waits under a new `## Waiting on review` section in state.md, with the status word `in-review: <who>`, instead of under For you. It is not the human's action: they send it for review (a For you item), then it waits on others, then `Merge #N` becomes a For you item once it is approved. PRs the human may merge alone go straight to `Merge #N`. The profile's new **Required review** section says which PRs need one; without it the orchestrator asks per PR.
 ## 0.1.7 — 2026-12-07
 - Rex: the `**Rex session:**` line in state.md also names the lead's own block (`· lead <REX_BLOCK>`), so tools can find the orchestrator among the run's panes.
 

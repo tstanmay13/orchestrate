@@ -5,7 +5,7 @@ disable-model-invocation: true
 argument-hint: "<goal, ticket, 'mini <goal>' or 'resume <run>'>"
 license: MIT
 metadata:
-  version: 0.1.7
+  version: 0.1.8
 ---
 
 # orchestrate
@@ -52,6 +52,9 @@ Tools read `state.md` to show the human a board of the run, so keep this shape e
 ## For you
 - <verb> <target> — <what it unblocks> [<unit>]          only actions the human can take right now
 
+## Waiting on review
+- #<PR> <what it is> — <who must review>, required [<unit>]   sent for a required review that is not the human's
+
 ## Units
 | unit | stage | status | PR | branch | implementer | verifier | runner | worktree | tip | verified tip | final-review tip | last checked |
 
@@ -79,6 +82,7 @@ When two gates run at once, write the one that will finish last. Change the stag
 Each `status` cell, in both tables, starts with one word, then a colon and a note of about 60 characters at most. The words are:
 - `needs-you`: blocked on the human. The note is the ask.
 - `ready`: ready to send to a reviewer for approval. Every gate on our side has passed (the merge gate in step 6), so all that is left is a person's approval and the human's merge. The note says what it waits on, such as `ready: needs approval` or `ready: approved, merge`.
+- `in-review`: sent for a **required review** by someone other than the human, which has not approved yet. The note names who, as in `in-review: Platform team`. The human cannot merge until it lands, so it is not theirs to act on.
 - `working`: owners are on it, including fixing red CI.
 - `waiting`: blocked on another unit or an outside PR. The note names it, as in `waiting: after W4 #17268`.
 - `paused`, `merged` or `dropped`.
@@ -90,6 +94,13 @@ Longer context goes in `plan.md` or the reports, not in the cell. Tools use thes
 - **Nothing is in front of it.** Its prerequisites are done. "Merge #B after #A" is not an item until #A has merged; until then it is a note in the unit's status.
 - **It is not waiting on someone else.** A teammate's review, CI, a verifier or a runner are not the human's actions. Name them in the unit's status (`waiting: Miroslav's review`), never under For you.
 - **One line per action,** starting with the verb: `- Approve and merge #18791 — prod alerts, must land before #18784 [U3]`. No duplicate of a unit row, no run-wide prose.
+
+**Required review.** Some PRs can't merge until a particular person or team approves them; the human merges the rest themselves. The profile's **Required review** section says which is which. When it doesn't cover a PR, ask the human once, when the unit reaches `ready`, and record the answer in the unit's status. For a PR that needs one:
+1. Sending it to the reviewer is the human's action: `- Send #20609 to Platform for review — Valkey idempotency [U1]` under For you, unless the profile lets workers request the review.
+2. Once it has been sent, the unit's status becomes `in-review: <who>`, and the PR gets one line under `## Waiting on review`. It is not under For you: it waits on others, not on the human.
+3. When the review approves (the merge watcher sees it), remove the line and add `- Merge #20609 …` under For you. A review that asks for changes sends the unit back to `fix`.
+
+A PR the human may merge without another review goes straight to `- Merge #N …` (or `Approve and merge`) under For you. Keep the `## Waiting on review` heading even when it is empty.
 
 Remove an item the moment its action is observed: the PR merged or was approved (the merge watcher sees it), the launch line's session appears, the decision is answered. Add the next item that just became actionable in the same edit. When nothing is actionable, the section is empty (keep the heading). A `ready` unit is not automatically an item: it becomes one only when sending it for approval is the human's next move and nothing above holds it back.
 
@@ -198,7 +209,7 @@ A PR goes to the human for merge only after they understand it. A green CI is no
 
 Then check understanding instead of asking "any questions?". Scale the check to the risk; the profile may limit it to risky PRs. Ask the human two or three short questions their answer would show they've got it, such as "what happens if X?", and fill gaps from their answers. Done when the human can say in their own words what the PR changes, how it was proven, and what could still go wrong. Only then ask them to merge, and only once the merge gate in step 6 has passed. Readiness for review is the ready gate in step 6, not this step.
 
-In every status message, list `ready` units under **Ready to send for approval**, with the PR link and who should approve when the repo or profile names one (a code owner, a team). The human sends each to that reviewer and merges once it is approved. A unit still missing any gate of ours is not in that list, even if its CI is green.
+In every status message, list `ready` units under **Ready to send for approval**, with the PR link and who should approve when the repo or profile names one (a code owner, a team), and `in-review` units under **Waiting on review** with who has them. The human sends each to that reviewer and merges once it is approved. A unit still missing any gate of ours is not in that list, even if its CI is green.
 
 After merge, a unit is verified at a SHA, not yet in an environment. Run the verifier's "Needs a real run" and the runner's "Not run" lists yourself or through a worker once the change is deployed (dev probes, an outside client, the production signal after a promotion), and record the result in `state.md`. The unit closes when that list is done or handed to the human.
 
