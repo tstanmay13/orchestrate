@@ -38,6 +38,26 @@ Use `ListAgents` and `SendMessage` only if exposed. Address sessions by their st
 
 Existing interactive Claude sessions may live in terminal tabs and not appear in a background-agent listing. If a terminal manager exposes them, use its read-only listing to locate candidates, then confirm the session, worktree and branch before sending a brief through a native message tool. A tab title alone is not ownership evidence. A verifier may review several units sequentially, but each unit starts with a fresh independent first pass; if its context already includes an implementer's reasoning for that unit, use a fresh verifier session.
 
+## Terminal managers
+
+When the orchestrator runs inside a terminal manager that can open windows, start each interactive worker as a visible window in the orchestrator's own session, rather than as a hidden background process. The human then sees every worker of the run as one group. A worker window still follows the shared contract: confirm startup, record its handle, and send it work only after checking the session, worktree and branch.
+
+**Rex** (`REX_BLOCK` is set in the environment). Commands with no session argument act on the session that contains `REX_BLOCK`, which is the orchestrator's own session.
+
+- The session name is the `label` field of `rex session inspect --json`. Use it as the run's slug.
+- Start a worker as a window named after its unit:
+
+  ```sh
+  rex window new <unit> --focus=false --cwd "<worktree>" --interactive --keep-open -- \
+    claude -n "<run>-<unit>" "Read <profile> and <brief>. Work only in <worktree>. Write your report to <report> following <report-contract>."
+  ```
+
+  Add `--model <model>` when the profile names one. `--focus=false` leaves the human on the window they are using.
+- Record `window_id` and `block_ids[0]` from `rex window new --json` in the `## Workers` table as the worker's handle.
+- Send a correction with `rex send -b <block> "<text>"`, then `rex send-key -b <block> enter`. Read a worker's screen with `rex capture -b <block>`.
+- The worker's status (working, blocked, done) shows in Rex's Activity sidebar, so a blocked worker is visible without polling its screen.
+- Close a finished worker with `rex window close <window>`. Close only windows this run opened.
+
 ## When workers are unavailable
 
 Finish the plan and briefs and state that dispatch requires a local environment with worker capabilities. Do not silently become the implementer or invent results. Plain Chat without filesystem or worker tools can help plan, but cannot execute this workflow.

@@ -93,7 +93,7 @@ Longer context goes in `plan.md` or the reports, not in the cell. Tools use thes
 
 Remove an item the moment its action is observed: the PR merged or was approved (the merge watcher sees it), the launch line's session appears, the decision is answered. Add the next item that just became actionable in the same edit. When nothing is actionable, the section is empty (keep the heading). A `ready` unit is not automatically an item: it becomes one only when sending it for approval is the human's next move and nothing above holds it back.
 
-`<run>` is `YYYY-MM-DD-<slug>`. If the argument is `resume <run>`, read `plan.md`, `state.md`, the newest implementer reports and verification reports, then go straight to the **Monitor** step. If `state.md` has a `**Closed:**` line, remove it: the run is open again.
+`<run>` is `YYYY-MM-DD-<slug>`. When the session runs inside a terminal manager that names it (see the terminal managers section of [references/workers.md](references/workers.md)), use that name as the slug, so the manager's status for the run lands on this session. If the argument is `resume <run>`, read `plan.md`, `state.md`, the newest implementer reports and verification reports, then go straight to the **Monitor** step. If `state.md` has a `**Closed:**` line, remove it: the run is open again.
 
 ## The profile
 
