@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Terminal managers: inside Rex, workers open as visible windows in the orchestrator's session (`rex window new`), and the run's slug is the session's name, so the run's status shows on that session. references/workers.md has the commands.
 - `## For you` in state.md replaces the `**Needs you:**` line: only actions the human alone can take right now, nothing in front of them, not waiting on someone else, one verb-first line each, removed as soon as the action is seen. Tools alert only on this section. sweep.py reads it (and old Needs you lines).
 - Runner executes and observes; it does not rank severity or diagnose. Its report has Observations and Surprises; the orchestrator ranks and routes, the verifier takes code questions. Runner model is mid-tier (Sonnet), not the strongest.
 - A runner role (references/runner.md): a separate session or subagent runs the real thing, black box, through user journeys and misuse cases, before reading the diff. It runs at checkpoints where something becomes runnable (a flow's last unit, a wave's end, before a deploy or release), not per PR, and only when the plan can name a bug it would catch that tests and the verifier would miss. A checkpoint run gates the next checkpoint; a single unit's merge gate includes a run only when the plan gives that unit one. Units table gains a `runner` column and a `run` stage.
