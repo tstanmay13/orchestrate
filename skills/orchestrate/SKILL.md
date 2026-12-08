@@ -113,7 +113,7 @@ The sections below are gates, not a script. Order matters only where stated: dec
 
 Restate the goal as observable outcomes ("PR X merged with Y", "ticket Z closed with evidence"). Read the sources the human points at. Carry any open lesson from the last few runs on this profile into `00-common.md` and `verifier-context.md`; `scripts/lessons-open.sh` with no arguments lists them.
 
-For a large or unfamiliar goal, run steps 1 and 2 of [../deepen/SKILL.md](../deepen/SKILL.md) and write its four answers in `plan.md`: the risks to test, the raw sources, the methods, and the outside evidence that becomes acceptance criteria. Depth changes how units are done and proven, not how many there are. Skip it when the goal and its proof are already clear.
+Run steps 1 and 2 of [../deepen/SKILL.md](../deepen/SKILL.md) and write its four answers in `plan.md`: the risks to test, the raw sources, the methods, and the outside evidence that becomes acceptance criteria. Depth changes how units are done and proven, not how many there are. Skip it only for a small job, such as a single unit whose fix and proof are already clear, and say in `plan.md` that you skipped it.
 
 Record the budget in `plan.md`: any deadline the human gave, whether to finish fast or be thorough, and the effort the profile names. When the human gave none, say what you assumed.
 
