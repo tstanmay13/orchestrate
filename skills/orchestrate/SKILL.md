@@ -21,7 +21,7 @@ Separate sessions cost a brief, a report and a check each, so use them where the
 - work that needs a fresh context, because a long one costs tokens on every turn and drags old conclusions in (so a new unit always gets a fresh session, never a worker that carries another unit);
 - verification, which is always a separate session or subagent: never the implementer, and never you for a unit you built.
 
-You may do a small unit yourself when that is cheaper than briefing it, such as a one-line fix or a doc correction. Do it in your own worktree, under the profile's standing permissions, record yourself as its implementer in `state.md`, and send it to the verifier like any other unit. Never run anything in a worker's tree: a worker switching branches under you loses the work. Reading is always fine (`gh pr view`, `gh pr checks`, `git show` on fetched refs, files), and so is a subagent for your own research. The profile's Dispatch rules decide how workers start.
+You may do a small unit yourself when that is cheaper than briefing it, such as a one-line fix or a doc correction. Do it in your own worktree, under the profile's standing permissions, name yourself as its implementer in its Units row (not as a Workers row, so the session-closing scripts never list you), and send it to the verifier like any other unit. Never run anything in a worker's tree: a worker switching branches under you loses the work. Reading is always fine (`gh pr view`, `gh pr checks`, `git show` on fetched refs, files), and so is a subagent for your own research. The profile's Dispatch rules decide how workers start.
 
 ## Claims between sessions carry their pointer and their commit
 
