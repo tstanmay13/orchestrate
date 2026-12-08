@@ -5,7 +5,7 @@
 # Usage: lessons-open.sh [lessons.md ...]   (default: every run's lessons.md)
 set -euo pipefail
 
-root="${ORCHESTRATE_STATE_ROOT:-$HOME/.config/agent-orchestrate}"
+root="${ORCHESTRATE_HOME:-$HOME/.config/agent-orchestrate}"
 if (($# == 0)); then
   set -- "$root"/runs/*/lessons.md
 fi
