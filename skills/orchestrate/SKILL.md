@@ -89,6 +89,8 @@ Each `status` cell, in both tables, starts with one word, then a colon and a not
 
 Longer context goes in `plan.md` or the reports, not in the cell. Tools use these words to show the human what needs them across runs, so set `needs-you` before you send the message that asks, and change it back once the human answers.
 
+**Punting.** When the human tells you to punt (or park) the run, add a line under the `**Rex session:**` line: `**Punted:** <what it waits on; when to unpunt>`. The human's tools then stop raising the run, even with items under For you, until the line goes. Remove the line when the human says to unpunt, or when the condition they gave is met (for example, a watch sees the reply they were waiting for), and tell them in one line. The human can also unpunt from their tools, which removes the line: on resume, a missing line means the run is no longer punted. Punting does not stop your work or watches; `paused` in a unit's status is separate.
+
 **`## For you` is the human's to-do list, and the only thing tools alert on.** An item belongs there only when all of these hold:
 - **The human, and only the human, can do it now:** approve or merge a PR, apply or promote, dispatch a workflow, write a secret, paste a launch line, answer a decision, send a drafted message.
 - **Nothing is in front of it.** Its prerequisites are done. "Merge #B after #A" is not an item until #A has merged; until then it is a note in the unit's status.
