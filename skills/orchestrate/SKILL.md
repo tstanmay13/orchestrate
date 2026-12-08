@@ -5,7 +5,7 @@ disable-model-invocation: true
 argument-hint: "<goal, ticket, 'mini <goal>' or 'resume <run>'>"
 license: MIT
 metadata:
-  version: 0.1.11
+  version: 0.2.0
 ---
 
 # orchestrate
@@ -149,7 +149,7 @@ Record each worker's session ref or process handle in `state.md`, not just its n
 
 Use worker messages and completion notices where the host has them; otherwise check handles, logs and report files at a sensible interval. Don't claim to keep watching after the turn ends without a supported mechanism. Write `state.md` after each update, before routing more work.
 
-Before each status message to the human, sweep every open PR in the run, because status given from memory has been wrong in run after run. Start with `python3 -I scripts/sweep.py --repo <checkout>`: it reads every active run's `state.md`, fetches main once, and lists units ready for the human, For you lines, rows whose PR already merged, ready units whose branch or files moved since their gate, and sessions whose units are all finished. Fix stale rows and recheck those units. It doesn't read CI, so check each PR's checks by name (red ones with cause and owner), mergeability with its base, unresolved threads and new review bodies, and its head against the tips in `state.md`. "CI running" is not a status. A PR that conflicts with its base gets no PR workflows, so its automated review won't start. A worker shown as waiting with no report is blocked until shown otherwise.
+Before each status message to the human, sweep every open PR in the run, because status given from memory has been wrong in run after run. Start with `python3 -I scripts/sweep.py --repo <checkout>`: it reads every active run's `state.md`, fetches main once, and lists units ready for the human, For you lines, rows whose PR already merged, ready units whose branch or files moved since their gate, and sessions whose units are all finished. Fix stale rows and recheck those units; a `carry forward: <unit> <old>→<new>` line means the branch only merged main with the PR's diff unchanged, so update the unit's verified and final-review tips to the new head instead of rechecking. It doesn't read CI, so check each PR's checks by name (red ones with cause and owner), mergeability with its base, unresolved threads and new review bodies, and its head against the tips in `state.md`. "CI running" is not a status. A PR that conflicts with its base gets no PR workflows, so its automated review won't start. A worker shown as waiting with no report is blocked until shown otherwise.
 
 Close finished sessions yourself. A session is finished when every unit it serves is merged or dropped; a verifier or runner serves every unit it may still gate. Mark them `dropped` in `state.md`, run `python3 -I scripts/close_sessions.py <names>` (transcripts stay resumable), close their panes if the host has them, and name them in one line of your next message. Where the script finds no session records, give the human the names instead.
 
@@ -169,7 +169,7 @@ What you check yourself is what the verifier can't: things that change after its
 - Read the report's Decisions needed, Drafts, Found elsewhere and Environment problems, and route them.
 
 Two gates:
-- Ready gate: the verifier passed the PR head, the runner passed it when the plan gave this unit its own run, the profile's review steps are done, and every finding is fixed or answered. A checkpoint run, once its units are ready (or merged, when it runs on dev), gates the next checkpoint: the next wave, the deploy or the release. Draft status is part of neither gate.
+- Ready gate: the verifier passed the PR head, the runner passed it when the plan gave this unit its own run, the profile's review steps are done, and every blocking finding is fixed or answered. Nits are fixed in one push at the end, or listed in the merge brief with a reason. A checkpoint run, once its units are ready (or merged, when it runs on dev), gates the next checkpoint: the next wave, the deploy or the release. Draft status is part of neither gate.
 - Merge gate: each acceptance criterion has evidence; the verified tip and the final-review tip both equal the PR head, read again with `gh pr view --json headRefOid` right before the merge brief; a unit with its own run passed at the head; the PR merges cleanly with its base; CI is green there and the relevant jobs actually ran; the verification records a doc-drift pass at the head; the automated review loop has finished; no review thread is unanswered (each fixed at a SHA, a reply drafted, or a decision raised). Any commit after a pass, a merge from the base or a small fix included, goes back to the verifier for what it changed, and to the runner when it changes behaviour the run covered. The largest group of escaped defects in past runs sat in commits added after the pass.
 
 Green CI or the implementer's own review never replaces the verifier, and a test suite never replaces a planned run.

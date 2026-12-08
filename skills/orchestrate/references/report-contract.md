@@ -19,6 +19,9 @@ Branch: <branch>   Tip: <full SHA, pushed? yes/no>   PR: <url or none>
 ## Open review threads
 <Every unresolved thread on the PR at this tip (`gh api graphql` reviewThreads, isResolved false), human and bot. For each: link, one line on what it asks, and its answer: fixed at <sha>, a reply drafted under "Drafts for the human", or a question under "Decisions needed". "None" only after checking.>
 
+## Nits
+<Findings graded as nits (wording, naming, a small refactor, a test the profile's likelihood rule doesn't require), one line each with its source. They don't start a new review round. When no blocking finding is left, fix them all in one push; one left unfixed is listed here with its reason. Empty if none.>
+
 ## Decisions needed
 <Each as a question with options and your recommendation, framed as SKILL.md's Escalate section says: impact on the people who use the product first, then production, then the technical detail. A blocker states what users face while it stays blocked. Empty if none.>
 
