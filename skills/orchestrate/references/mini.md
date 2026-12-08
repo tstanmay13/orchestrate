@@ -1,6 +1,6 @@
 # Mini mode: the same run in one session
 
-`/orchestrate mini <goal>` runs the whole workflow from this one session. Implementers and verifiers are subagents instead of separate sessions. Everything else in SKILL.md still applies: intake and the deepen answers, decisions asked up front, the plan, the run directory and `state.md`, the brief and report contracts, the profile's final review and automated review loop, the independent verifier, both gates, the merge brief, the merge watcher and Close. This page lists only what changes.
+`/orchestrate mini <goal>` runs the whole workflow from this one session. Implementers and verifiers are subagents instead of separate sessions. Everything else in SKILL.md still applies: decisions before building, the plan, the run directory and `state.md`, the brief and report contracts, the profile's review steps, the independent verifier, both gates, the merge brief, the merge watcher and Close. This page lists only what changes.
 
 ## When to use it
 
@@ -23,7 +23,7 @@ Then the human types `/orchestrate mini <brief path or goal>`. With one unit, th
 
 Asking for mini mode is the human's go-ahead to spawn subagents for this run, even when the profile says `Dispatch: human`. Write `Mode: mini (<who>, <date>)` at the top of `plan.md`. Every other profile rule still holds: the standing permissions, what always needs asking, models, PR conventions and reviews.
 
-You still never write the code. You read, plan, brief, route and check, just as in the full mode.
+The delegation rules in SKILL.md hold here too: you may do a small unit yourself when that is cheaper than a subagent, but a separate verifier subagent still checks it.
 
 ## Workers are subagents
 

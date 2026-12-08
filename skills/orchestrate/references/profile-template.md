@@ -33,7 +33,7 @@ Orchestrator: <model, effort>   Implementers: <model, effort>   Verifier: <model
 - ...
 
 ## Review
-<Review steps before a human sees a PR, and who runs them>
+<The project's own review steps and loops (a self-check, an automated PR review, a final review), when each runs and who runs it. The skill adds only the independent verifier; list nothing here that duplicates it.>
 
 ## Required review
 <Which PRs need an approval from a particular person or team before they can merge (paths, areas, labels), and who; every other PR the human merges without one. Where it is silent, the orchestrator decides per PR and reports its decision.>
@@ -51,5 +51,5 @@ Orchestrator: <model, effort>   Implementers: <model, effort>   Verifier: <model
 <Style, naming conventions, what counts as worth an interruption>
 
 ## Lessons
-<Durable corrections promoted from runs, dated>
+<Durable corrections promoted from runs, each with its trigger, when it applies and a status, in the format of the skill's references/lessons.md. Note the models they were written against.>
 ```

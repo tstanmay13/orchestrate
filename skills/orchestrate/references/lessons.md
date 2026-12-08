@@ -1,6 +1,27 @@
 # Lessons from real runs
 
-Each lesson is something that went wrong in a multi-session run, followed by the practice that prevents it.
+Each lesson is something that went wrong in a multi-session run, followed by the practice that prevents it. Read this file once per run, before dispatch.
+
+## How rules are added and retired
+
+A lesson is one top-level `- ` bullet in a run's `lessons.md`, tagged generic or profile. It is promoted when written, not at Close: a generic one as a proposed edit to this file or the skill, a project one to the profile's Lessons. Each carries, on indented lines:
+
+```
+- <what went wrong, with the run and date>
+  Trigger: <the failure that caused it, with evidence: run, PR, file:line>
+  Applies when: <the situation it covers, and when it doesn't>
+  Kind: <boundary | patch>
+  Status: open | addressed in <file>#<section> (<date>) | dropped (<reason>, <date>)
+```
+
+- Kind `boundary`: the rule guards something that stays true whatever the model: a human approval, secrets, a shared machine or service, an irreversible action, a contract tools parse, one owner per branch. These are not retired on a model change.
+- Kind `patch`: the rule makes up for a model or tool weakness (a step it skipped, a check it faked, a claim it relayed unchecked). These are re-checked on a model change.
+
+Change the status in place when it moves; never delete a lesson. `scripts/lessons-open.sh` lists every lesson without `Status: addressed` or `Status: dropped`.
+
+On a model change (the profile's orchestrator, implementer or verifier model moves to a new generation), review every `patch` rule in this file, the skill and the profile. For each, look for the trigger in recent runs: does the failure still happen without the rule? Evidence is a run where the rule wasn't followed and the failure didn't recur, or a scratch trial. Retire a rule with `Status: dropped (not needed on <model>, <date>)` and remove its text from the skill or profile in the same change. Keep it, with the evidence, when the failure still shows. Without evidence either way, keep it and say so.
+
+Entries below that predate this format have no Status line; their rules are in the skill text.
 
 ## Ownership
 

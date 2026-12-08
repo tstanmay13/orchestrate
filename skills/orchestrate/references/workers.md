@@ -62,7 +62,11 @@ When the orchestrator runs inside a terminal manager that can open windows, star
 
 ## When workers are unavailable
 
-Finish the plan and briefs and state that dispatch requires a local environment with worker capabilities. Do not silently become the implementer or invent results. Plain Chat without filesystem or worker tools can help plan, but cannot execute this workflow.
+Finish the plan and briefs and state that dispatch requires a local environment with worker capabilities. You may still do a small unit yourself as SKILL.md allows, and say so; never take over the run silently, and never invent results. Plain Chat without filesystem or worker tools can help plan, but cannot execute this workflow.
+
+## Watching a PR
+
+Once a unit's PR is open, its implementer runs `scripts/watch_prs.py --repo <worktree> --state <run>/watch/<unit>.json <PR>` (path relative to the skill) under the host's background monitor, with the profile's reviewer bots (`--bots`) and the checks a push would cancel (`--hold`). It costs no model tokens while CI and reviews run, and wakes the worker with one line per event: a red check, a conflict with the base, a bot review, a person's comment, or green. The worker fixes what is its own, answers bot findings as the profile says, never answers a person (it drafts the reply in its report), never pushes while a `hold` line is printed, and restarts the watch with the same state file. Claude Code's `/steward` does the same job but starts only from a line the human types, so runs use this script.
 
 ## Holding
 
