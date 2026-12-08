@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0 — 2026-12-08
+- Review findings are graded blocking or nit. Only blocking findings start a new round; nits go in the report's new Nits section and are fixed in one push at the end, or listed in the merge brief with a reason. The ready gate says so.
+- `sweep.py` prints `carry forward: <unit> <old>→<new>` when a ready branch only merged main since its verified tip, the PR's diff is unchanged and no file overlaps; the orchestrator moves the tips instead of rechecking.
+- The skill is slimmer, `/orchestrate` runs deepen by default (skipped only for a small job), and the orchestrator may do a small unit itself, recorded as the implementer in the Units row.
 ## 0.1.11 — 2026-12-07
 - Required review: a PR that needs another team's review goes under Waiting on review as soon as the orchestrator decides so, marked `(not requested yet)` until the request goes out. Sending it for review is no longer a For you item, because the PR waits on others.
 ## 0.1.10 — 2026-12-07

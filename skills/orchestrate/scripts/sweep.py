@@ -6,6 +6,8 @@ Prints, for the human:
 - stale rows: a unit not marked merged/done/dropped whose PR is already on the main branch;
 - recheck rows: a ready unit whose branch tip moved past the sha in its ready line, or whose
   changed files were also changed on main after its gate sha;
+- carry-forward rows: a ready unit whose branch only merged main since its ready sha, with the PR's
+  diff unchanged and no file overlap, so the verified tip moves to the new head (state.md is not edited);
 - PRs still to check for CI (this script never calls GitHub).
 
 Usage: python3 -I sweep.py --repo <checkout> [--days 3] [--run NAME ...] [--no-fetch]
@@ -207,6 +209,39 @@ class Git:
         return sorted(mine & theirs)
 
 
+    def is_ancestor(self, older: str, newer: str) -> bool:
+        return subprocess.run(
+            ["git", "-C", str(self.repo), "merge-base", "--is-ancestor", older, newer],
+            stderr=subprocess.DEVNULL,
+        ).returncode == 0
+
+    def clean_base_merge(self, verified: str, head: str) -> bool:
+        """Whether verified..head only merges main in and leaves the PR's diff as it was verified."""
+        main = f"origin/{self.main}"
+        if not self.is_ancestor(verified, head):
+            return False
+        for line in self("rev-list", "--parents", f"{verified}..{head}", f"^{main}").splitlines():
+            parents = line.split()[1:]
+            if len(parents) < 2 or not any(self.is_ancestor(p, main) for p in parents):
+                return False
+        base_v = self("merge-base", main, verified, check=False).strip()
+        base_h = self("merge-base", main, head, check=False).strip()
+        if not base_v or not base_h:
+            return False
+
+        def patch_id(base: str, tip: str) -> str:
+            done = subprocess.run(
+                ["git", "-C", str(self.repo), "patch-id", "--stable"],
+                input=self("diff", base, tip), capture_output=True, text=True,
+            )
+            return done.stdout.split()[0] if done.stdout.split() else ""
+
+        if patch_id(base_v, verified) != patch_id(base_h, head):
+            return False
+        mine = set(self("diff", "--name-only", base_v, verified).split())
+        return not mine & set(self("diff", "--name-only", base_v, base_h).split())
+
+
 def active_runs(root: pathlib.Path, days: float, names: list[str]) -> list[pathlib.Path]:
     runs = sorted(p for p in (root / "runs").iterdir() if (p / "state.md").is_file())
     if names:
@@ -240,13 +275,20 @@ def sweep(git: Git, runs: list[pathlib.Path], fetch: bool) -> list[str]:
 
     out.append("\nReady to send for approval")
     recheck: list[str] = []
+    carry: list[str] = []
     for u in ready:
         if u.pr in merged:
             continue
         out.append(f"- {u.run} | {u.name} | #{u.pr or '?'} | {u.status}")
         tip = tips.get(u.branch or "")
         if u.ready_sha and tip and not tip.startswith(u.ready_sha):
-            recheck.append(f"- {u.name} #{u.pr}: branch tip {tip[:11]} moved past the ready sha {u.ready_sha}")
+            if git.clean_base_merge(u.ready_sha, tip):
+                carry.append(
+                    f"- carry forward: {u.name} {u.ready_sha}\u2192{tip[:11]} "
+                    "(only merges from main, PR diff unchanged, no overlap)"
+                )
+            else:
+                recheck.append(f"- {u.name} #{u.pr}: branch tip {tip[:11]} moved past the ready sha {u.ready_sha}")
         elif u.branch and not tip:
             recheck.append(f"- {u.name} #{u.pr}: branch {u.branch} not found on origin")
         if u.ready_sha and git("cat-file", "-t", u.ready_sha, check=False).strip() == "commit":
@@ -263,7 +305,7 @@ def sweep(git: Git, runs: list[pathlib.Path], fetch: bool) -> list[str]:
     out += [f"- {u.run} | {u.name} | #{u.pr} | {u.status[:80]}" for u in stale] or ["- none"]
 
     out.append("\nRecheck before merge")
-    out += recheck or ["- none"]
+    out += carry + recheck or ["- none"]
 
     waiting = [u for u in units if u.pr and u.pr not in merged and u.state not in FINISHED]
     out.append("\nOpen PRs to check for CI (not checked here)")

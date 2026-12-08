@@ -1,6 +1,6 @@
 # orchestrate
 
-A Claude Code and Codex skill for running a multi-session job as its orchestrator. One session plans the job and briefs an implementer for each unit. A separate verifier reviews the completed work from the original goal and raw evidence. The orchestrator checks the reports, sends findings back to the implementing owner, and hands over only work verified at its final SHA. The orchestrator never writes the code.
+A Claude Code and Codex skill for running a multi-session job as its orchestrator. One session plans the job and briefs an implementer for each unit. A separate verifier reviews the completed work from the original goal and raw evidence. The orchestrator checks the reports, sends findings back to the implementing owner, and hands over only work verified at its final SHA. The orchestrator briefs and checks the work; it writes code itself only for a small unit that is cheaper to do than to brief, and that unit goes to the verifier like any other.
 
 ```
 /plugin marketplace add tstanmay13/claude-skills
@@ -15,7 +15,7 @@ Then:
 /orchestrate mini add queue operator tools   # same workflow in one session, with subagents
 ```
 
-`/deepen` is also available on its own. It turns any request into its deeper version before doing it: what a top practitioner would add, the rawest sources, their methods and tools, and the outside evidence that the result is right. `/orchestrate` runs it during intake.
+`/deepen` is also available on its own. It turns any request into its deeper version before doing it: what a top practitioner would add, the rawest sources, their methods and tools, and the outside evidence that the result is right. `/orchestrate` runs it during intake by default, and skips it only for a small job.
 
 ```
 /deepen suggest how we should rate limit the public API

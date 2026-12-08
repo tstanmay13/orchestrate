@@ -110,6 +110,56 @@ class AgainstGit(unittest.TestCase):
             self.assertNotIn("m #17008: main changed", recheck)
 
 
+class CarryForward(unittest.TestCase):
+    """A ready branch that moved: only a clean merge of main carries the verified tip forward."""
+
+    def run_case(self, move):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = pathlib.Path(tmp)
+            origin, work = tmp / "origin.git", tmp / "work"
+            sh(tmp, "git", "init", "-q", "--bare", "-b", "main", str(origin))
+            sh(tmp, "git", "clone", "-q", str(origin), str(work))
+            git = lambda *a: sh(work, "git", "-c", "user.name=t", "-c", "user.email=t@t", *a)  # noqa: E731
+
+            def commit(path, text, msg):
+                (work / path).write_text(text)
+                git("add", path)
+                git("commit", "-q", "-m", msg)
+
+            commit("a.txt", "1", "start")
+            commit("b.txt", "1", "base (#1)")
+            git("push", "-q", "origin", "main")
+            git("checkout", "-q", "-b", "t/x")
+            commit("b.txt", "2", "pr change")
+            verified = git("rev-parse", "HEAD")
+            git("checkout", "-q", "main")
+            commit("a.txt" if move != "overlap" else "b.txt", "main change", "main moves (#2)")
+            git("push", "-q", "origin", "main")
+            git("checkout", "-q", "t/x")
+            if move == "own commit":
+                commit("c.txt", "1", "new work")
+            else:
+                git("merge", "-q", "--no-edit", "-X", "ours", "origin/main")
+            git("push", "-q", "origin", "t/x")
+            (tmp / "runs" / "r").mkdir(parents=True)
+            (tmp / "runs" / "r" / "state.md").write_text(
+                f"| unit | status | PR | branch |\n|---|---|---|---|\n| u | ready: {verified[:7]} | #9 | t/x |\n"
+            )
+            return "\n".join(sweep.sweep(sweep.Git(work, "main"), [tmp / "runs" / "r"], fetch=True))
+
+    def test_carry_forward_or_flag(self):
+        cases = [
+            ("clean merge", "carry forward: u ", "moved past"),
+            ("overlap", "moved past the ready sha", "carry forward"),
+            ("own commit", "moved past the ready sha", "carry forward"),
+        ]
+        for move, want, not_want in cases:
+            with self.subTest(move=move):
+                text = self.run_case(move)
+                self.assertIn(want, text)
+                self.assertNotIn(not_want, text)
+
+
 if __name__ == "__main__":
     unittest.main()
 
