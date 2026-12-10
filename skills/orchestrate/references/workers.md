@@ -58,6 +58,8 @@ When the orchestrator runs inside a terminal manager that can open windows, star
   ```
 
   If the newest worker's pane is closed, anchor on any open worker pane, or on yours when none is left. Create the worktree first, in whichever repo the unit works in (`git -C <repo> worktree add ...`), and run that yourself as well. A worktree in a second repository is no reason to hand the human a command. Add `--model <model>` when the profile names one. `--focus=false` leaves the human where they are. Never open a worker as a new window (`rex window new`): every window is another row in the human's sidebar.
+- Start every agent pane (implementer, verifier, runner, subagent) in a worktree or the repository, never in the run folder or another folder the human hasn't opened Claude Code in. Claude Code asks whether to trust a new folder, nobody answers, and the pane exits (a runner started in `runs/<run>/runner11-work` died this way, 10 Dec 2026). Scratch files can live in the run folder; pass their paths in the prompt instead of starting there.
+- About 10 seconds after opening a pane, `rex capture` it once and check that Claude started. If it shows a trust prompt or "didn't start", close the pane and reopen it in a worktree or the repository. Never answer a trust prompt yourself.
 - Record `block_ids[0]` from `rex split --json` in the `## Workers` table as the worker's handle.
 - Send a correction with `rex send -s <session_id> -b <block> "<text>"`, then `rex send-key -s <session_id> -b <block> enter`. Read a worker's screen with `rex capture -s <session_id> -b <block>`.
 - A worker's status (working, blocked, done) shows on the run's tab in Rex, so a blocked worker is visible without polling its screen.

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.6 — 2026-12-10
+- Every agent pane starts in a worktree or the repository, never the run folder: an untrusted folder shows a trust prompt nobody answers and the pane exits. The lead checks each new pane started.
+
 ## 0.2.5 — 2026-12-10
 - When the profile names a command that reads the forge's merge rules, it decides who must approve every PR; the lead no longer decides. A PR whose checks are still running is not the human's yet.
 
