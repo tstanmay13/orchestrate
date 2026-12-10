@@ -135,5 +135,20 @@ class FileInterface(unittest.TestCase):
         self.assertTrue(len(problems) > 0)
 
 
+class DecisionWriteUps(unittest.TestCase):
+    def test_decision_needs_write_up(self):
+        text = VALID_STATE.replace("- Merge #100 — unblocks deploy [U1]", "- Ship the new flag now? — I'd ship it [D1]")
+        self.assertTrue(any("[D1]" in p for p in lint_state.lint_string(text)))
+
+    def test_decision_with_write_up_passes(self):
+        text = VALID_STATE.replace("- Merge #100 — unblocks deploy [U1]", "- Ship the new flag now? — I'd ship it [D1]")
+        text += "\n## Decisions\n### D1 Ship the new flag now?\nBackground. Options. Recommendation. Links.\n"
+        self.assertEqual([p for p in lint_state.lint_string(text) if "D1" in p or "decision" in p], [])
+
+    def test_untagged_decision(self):
+        text = VALID_STATE.replace("- Merge #100 — unblocks deploy [U1]", "- Ship the new flag now? — I'd ship it")
+        self.assertTrue(any("no [tag]" in p for p in lint_state.lint_string(text)))
+
+
 if __name__ == "__main__":
     unittest.main()

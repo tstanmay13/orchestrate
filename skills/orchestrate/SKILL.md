@@ -5,7 +5,7 @@ disable-model-invocation: true
 argument-hint: "<goal, ticket, 'mini <goal>' or 'resume <run>'>"
 license: MIT
 metadata:
-  version: 0.2.2
+  version: 0.2.3
 ---
 
 # orchestrate
@@ -61,6 +61,10 @@ Tools read `state.md` to show the human a board, so keep this shape exactly:
 ## Waiting on review
 - #<PR> <what it is> — <who must review>, required [<unit>]   sent for a required review that is not the human's
 
+## Decisions
+### <tag>  <the question>                                      one per open decision under For you
+Background, options and what each leads to, recommendation, links.
+
 ## Units
 | unit | stage | status | PR | branch | implementer | verifier | runner | worktree | tip | verified tip | final-review tip | last checked |
 
@@ -86,7 +90,15 @@ Longer context goes in `plan.md` or the reports. Set `needs-you` before you send
 
 **Punting.** When the human tells you to punt (or park) the run, add a line under the `**Rex session:**` line: `**Punted:** <what it waits on; when to unpunt>`. The human's tools then stop raising the run, even with items under For you, until the line goes. Remove the line when the human says to unpunt, or when the condition they gave is met (for example, a watch sees the reply they were waiting for), and tell them in one line. The human can also unpunt from their tools, which removes the line: on resume, a missing line means the run is no longer punted. Punting does not stop your work or watches; `paused` in a unit's status is separate. Never write a `## Paused` or `## Punted` section in `state.md`; use the `**Punted:**` line for the run and `paused` in a unit's status cell for a unit.
 
-**For you is the source of truth.** Every decision or action for the human goes into `## For you` (one line per item, verb first, PR as `#N`, a decision phrased as the question with the lead's recommendation after " — I'd ") BEFORE the lead mentions it in any message; a message alone never counts. Items waiting on other people go under `## Waiting on review`, never For you.
+**For you is the source of truth.** Every decision or action for the human goes into `## For you` (one line per item, verb first, PR as `#N`, a decision phrased as the question with the lead's recommendation after " — I'd ") BEFORE the lead mentions it in any message; a message alone never counts.
+
+**Every decision has a write-up.** The human reads the For you line on a pad, without the run's context, and must be able to decide from the write-up alone. For each decision, end its For you line with a tag (`[D1]`, or the unit id) and add `### <tag> <the question>` under `## Decisions` with, in plain sentences:
+- **Background**: what the run is doing and why this came up, in two or three sentences, for someone who hasn't read the run.
+- **Options**: each choice and what happens if they pick it, including what it costs or blocks.
+- **Recommendation**: which you'd pick and why.
+- **Links**: full URLs to the PR, ticket, thread or doc it concerns.
+
+Remove the write-up when the decision is answered, in the same edit that removes the For you line. Items waiting on other people go under `## Waiting on review`, never For you.
 
 **Lint after every edit.** After every edit to `state.md`, the lead runs `python3 -I scripts/lint_state.py <path>` and fixes what it reports before continuing.
 

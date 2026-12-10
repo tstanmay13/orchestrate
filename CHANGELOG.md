@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.3 — 2026-12-10
+- Every decision under For you ends in a `[tag]` and has a `### <tag> <question>` write-up under a new `## Decisions` section: background, options and what each leads to, recommendation, links. The human decides from the write-up without reading the run. `lint_state.py` checks it.
+
 ## 0.2.2 — 2026-12-10
 - In Rex, a run is one tab: workers open as panes beside the lead (`rex split`), not as new windows, so the sidebar shows one row per run. A worker's handle is its block id; close it with `rex block close`.
 

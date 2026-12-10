@@ -8,6 +8,7 @@ Checks:
 - Status words from the documented list
 - Status note ≤ 60 characters
 - No ## Paused or ## Punted sections
+- Every decision under For you has a ### write-up under ## Decisions
 
 Usage: python3 -I lint_state.py <state.md> [<state.md> ...]
 Exit 1 if any problem found, 0 otherwise.
@@ -201,6 +202,37 @@ def _lint_lines(lines: list[str]) -> list[str]:
     for sect in sorted(required_sections - sections_found):
         problems.append(f"line 1: missing required section '## {sect}'")
 
+    problems.extend(_lint_decisions(lines))
+    return problems
+
+
+def _section(lines: list[str], name: str) -> list[tuple[int, str]]:
+    out, inside = [], False
+    for i, raw in enumerate(lines):
+        line = raw.rstrip("\n")
+        if re.match(r"^##\s+", line) and not line.startswith("###"):
+            inside = re.match(rf"^##\s+{re.escape(name)}\s*$", line) is not None
+            continue
+        if inside:
+            out.append((i + 1, line))
+    return out
+
+
+def _lint_decisions(lines: list[str]) -> list[str]:
+    """Every decision under For you (a line asking a question) needs a ### write-up under Decisions."""
+    problems: list[str] = []
+    written = {m.group(1) for _, l in _section(lines, "Decisions") if (m := re.match(r"^###\s+\[?([^\]\s]+)\]?", l))}
+    for lineno, line in _section(lines, "For you"):
+        if not line.startswith("- "):
+            continue
+        ask = line.split(" — ")[0]
+        if "?" not in ask:
+            continue
+        tag = re.search(r"\[([^\]]+)\]\s*$", line)
+        if not tag:
+            problems.append(f"line {lineno}: decision has no [tag] pointing to its ## Decisions write-up")
+        elif tag.group(1) not in written:
+            problems.append(f"line {lineno}: decision [{tag.group(1)}] has no '### {tag.group(1)}' write-up under ## Decisions")
     return problems
 
 
