@@ -5,7 +5,7 @@ disable-model-invocation: true
 argument-hint: "<goal, ticket, 'mini <goal>' or 'resume <run>'>"
 license: MIT
 metadata:
-  version: 0.2.1
+  version: 0.2.2
 ---
 
 # orchestrate

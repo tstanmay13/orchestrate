@@ -40,25 +40,28 @@ Existing interactive Claude sessions may live in terminal tabs and not appear in
 
 ## Terminal managers
 
-When the orchestrator runs inside a terminal manager that can open windows, start each interactive worker as a visible window in the orchestrator's own session, rather than as a hidden background process. The human then sees every worker of the run as one group. A worker window still follows the shared contract: confirm startup, record its handle, and send it work only after checking the session, worktree and branch.
+When the orchestrator runs inside a terminal manager that can open windows, start each interactive worker as a visible pane in the orchestrator's own tab, rather than as a hidden background process. The human then sees the whole run as one tab. A worker pane still follows the shared contract: confirm startup, record its handle, and send it work only after checking the session, worktree and branch.
 
 **Rex** (`REX_BLOCK` is set in the environment). The human may move the orchestrator's pane into another session to answer it there, so its current session is not the run's session. Name the run's session explicitly on every command.
 
 - **At the start of a run**, read the session once with `rex session inspect --json` and record its `session_id` and `label` in `state.md` as `**Rex session:** <label> (<session_id>) · lead <REX_BLOCK>`, where `<REX_BLOCK>` is your own pane's block id. The `label` is the run's slug, and the lead block is how the human's tools find you among the run's panes. On `resume`, read the recorded line and never derive it again: if the pane has been moved, `rex session inspect` reports the session it was moved to.
-- **Keep the session readable in the sidebar.** At the start of a run, name your own window `lead`: `rex window rename -s <session_id> lead` (with no WINDOW, Rex renames the window holding your pane). Worker windows get short labels: an implementer's is its unit id (`U1`, `W1a`), the verifier's `verifier`, the runner's `runner`, a second one `verifier-2`. The run is already the session's name, so never repeat it or the date in a window label.
-- **Pass `-s <session_id>` to every `rex` command**: `window new`, `send`, `send-key`, `capture`, `window ls` and `window close`. Without it, Rex looks only in the session the orchestrator's pane is in right now, and does not find the run's workers if the pane has been moved.
-- Start a worker as a window with its short label (above), in the run's session:
+- **One tab per run.** The human reads the run from your pane, not the workers', so the run is one tab: your pane on the left, the workers as panes to its right. Rex's sidebar then shows one row per run, and the tab's status dot covers every pane in it. At the start of a run, name your own window `lead`: `rex window rename -s <session_id> lead` (with no WINDOW, Rex renames the window holding your pane). Worker panes get short labels: an implementer's is its unit id (`U1`, `W1a`), the verifier's `verifier`, the runner's `runner`, a second one `verifier-2`. The run is already the session's name, so never repeat it or the date in a label.
+- **Pass `-s <session_id>` to every `rex` command**: `split`, `send`, `send-key`, `capture`, `block ls` and `block close`. Without it, Rex looks only in the session your pane is in right now, and does not find the run's workers if your pane has been moved.
+- Start a worker as a pane beside yours, in the run's session. The first worker splits your pane to the right, leaving you 60%; each later one splits the most recent worker below it:
 
   ```sh
-  rex window new -s <session_id> <label> --focus=false --cwd "<worktree>" --interactive --keep-open -- \
+  # first worker: <anchor> is your own block (REX_BLOCK), --split right --ratio 40
+  # later workers: <anchor> is the newest worker's block, --split below --ratio 50
+  rex split -s <session_id> -b <anchor> --split right --ratio 40 --label <label> --focus=false \
+    --cwd "<worktree>" --interactive --keep-open --json -- \
     claude -n "<run>-<unit>" "Read <profile> and <brief>. Work only in <worktree>. Write your report to <report> following <report-contract>."
   ```
 
-  Create the worktree first, in whichever repo the unit works in (`git -C <repo> worktree add ...`), and run that yourself as well. A worktree in a second repository is no reason to hand the human a command. Add `--model <model>` when the profile names one. `--focus=false` leaves the human on the window they are using.
-- Record `window_id` and `block_ids[0]` from `rex window new --json` in the `## Workers` table as the worker's handle.
+  If the newest worker's pane is closed, anchor on any open worker pane, or on yours when none is left. Create the worktree first, in whichever repo the unit works in (`git -C <repo> worktree add ...`), and run that yourself as well. A worktree in a second repository is no reason to hand the human a command. Add `--model <model>` when the profile names one. `--focus=false` leaves the human where they are. Never open a worker as a new window (`rex window new`): every window is another row in the human's sidebar.
+- Record `block_ids[0]` from `rex split --json` in the `## Workers` table as the worker's handle.
 - Send a correction with `rex send -s <session_id> -b <block> "<text>"`, then `rex send-key -s <session_id> -b <block> enter`. Read a worker's screen with `rex capture -s <session_id> -b <block>`.
-- The worker's status (working, blocked, done) shows in Rex's Activity sidebar, so a blocked worker is visible without polling its screen.
-- Close a finished worker with `rex window close -s <session_id> <window>`. Close only windows this run opened.
+- A worker's status (working, blocked, done) shows on the run's tab in Rex, so a blocked worker is visible without polling its screen.
+- Close a finished worker with `rex block close -s <session_id> <block>`. Close only panes this run opened, and never your own.
 
 ## When workers are unavailable
 

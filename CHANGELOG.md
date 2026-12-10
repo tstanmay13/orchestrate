@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.2 — 2026-12-10
+- In Rex, a run is one tab: workers open as panes beside the lead (`rex split`), not as new windows, so the sidebar shows one row per run. A worker's handle is its block id; close it with `rex block close`.
+
 ## 0.2.1 — 2026-12-10
 - Every decision or action for the human must be in `## For you` before the lead mentions it in a message; a message alone never counts. Items waiting on others go under `## Waiting on review`.
 - The lead runs `scripts/lint_state.py` after every edit to `state.md`. The linter checks the Rex session line, required sections, table placement (unit rows in Units, worker rows in Workers), valid stage and status values, note length, and no forbidden sections (## Paused, ## Punted).
