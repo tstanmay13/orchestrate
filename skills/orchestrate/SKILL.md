@@ -5,7 +5,7 @@ disable-model-invocation: true
 argument-hint: "<goal, ticket, 'mini <goal>' or 'resume <run>'>"
 license: MIT
 metadata:
-  version: 0.2.0
+  version: 0.2.1
 ---
 
 # orchestrate
@@ -84,7 +84,11 @@ Each `status` cell, in both tables, is one word, a colon, and a note of about 60
 
 Longer context goes in `plan.md` or the reports. Set `needs-you` before you send the message that asks, and change it back once the human answers.
 
-**Punting.** When the human tells you to punt (or park) the run, add a line under the `**Rex session:**` line: `**Punted:** <what it waits on; when to unpunt>`. The human's tools then stop raising the run, even with items under For you, until the line goes. Remove the line when the human says to unpunt, or when the condition they gave is met (for example, a watch sees the reply they were waiting for), and tell them in one line. The human can also unpunt from their tools, which removes the line: on resume, a missing line means the run is no longer punted. Punting does not stop your work or watches; `paused` in a unit's status is separate.
+**Punting.** When the human tells you to punt (or park) the run, add a line under the `**Rex session:**` line: `**Punted:** <what it waits on; when to unpunt>`. The human's tools then stop raising the run, even with items under For you, until the line goes. Remove the line when the human says to unpunt, or when the condition they gave is met (for example, a watch sees the reply they were waiting for), and tell them in one line. The human can also unpunt from their tools, which removes the line: on resume, a missing line means the run is no longer punted. Punting does not stop your work or watches; `paused` in a unit's status is separate. Never write a `## Paused` or `## Punted` section in `state.md`; use the `**Punted:**` line for the run and `paused` in a unit's status cell for a unit.
+
+**For you is the source of truth.** Every decision or action for the human goes into `## For you` (one line per item, verb first, PR as `#N`, a decision phrased as the question with the lead's recommendation after " — I'd ") BEFORE the lead mentions it in any message; a message alone never counts. Items waiting on other people go under `## Waiting on review`, never For you.
+
+**Lint after every edit.** After every edit to `state.md`, the lead runs `python3 -I scripts/lint_state.py <path>` and fixes what it reports before continuing.
 
 `## For you` is the human's to-do list and the only thing tools alert on. An item belongs there only when all of these hold:
 - Only the human can do it, and can do it now: approve or merge a PR, apply or promote, dispatch a workflow, write a secret, paste a launch line, answer a decision, send a drafted message, fix an environment problem only they can fix (a credential, a login).

@@ -1,0 +1,139 @@
+"""Run: python3 -I -m unittest discover -s skills/orchestrate/scripts"""
+
+import pathlib
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+import lint_state  # noqa: E402
+
+VALID_STATE = """\
+# State
+**Rex session:** my-run (session:abc123) · lead block:def456
+
+## For you
+- Merge #100 — unblocks deploy [U1]
+
+## Waiting on review
+- #101 access write — Platform team, required [U2]
+
+## Units
+| unit | stage | status | PR | branch | implementer | verifier | runner | worktree | tip | verified tip | final-review tip | last checked |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| U1 auth | merge | ready: needs approval | #100 | t/auth | w1 | v1 | - | wt/u1 | abc1234 | abc1234 | abc1234 | 2026-12-09 |
+| U2 access | build | working: started | #101 | t/access | w2 | v1 | - | wt/u2 | def5678 | - | - | 2026-12-09 |
+
+## Workers
+| worker | role | session | worktree | units | status |
+|---|---|---|---|---|---|
+| w1 | implementer | [aaa111] | wt/u1 | U1 | merged: done |
+| w2 | implementer | [bbb222] | wt/u2 | U2 | working: fixing tests |
+| v1 | verifier | [ccc333] | wt/v | U1 U2 | working: idle |
+"""
+
+
+class ValidState(unittest.TestCase):
+    def test_no_problems(self):
+        self.assertEqual(lint_state.lint_string(VALID_STATE), [])
+
+
+class MissingRexSession(unittest.TestCase):
+    def test_missing(self):
+        text = VALID_STATE.replace("**Rex session:** my-run (session:abc123) · lead block:def456\n", "")
+        problems = lint_state.lint_string(text)
+        self.assertTrue(any("Rex session" in p for p in problems))
+
+
+class MissingSections(unittest.TestCase):
+    def test_missing_for_you(self):
+        text = VALID_STATE.replace("## For you\n- Merge #100 — unblocks deploy [U1]\n\n", "")
+        problems = lint_state.lint_string(text)
+        self.assertTrue(any("For you" in p for p in problems))
+
+    def test_missing_workers(self):
+        text = VALID_STATE.split("## Workers")[0]
+        problems = lint_state.lint_string(text)
+        self.assertTrue(any("Workers" in p for p in problems))
+
+
+class ForbiddenSections(unittest.TestCase):
+    def test_paused_section(self):
+        text = VALID_STATE + "\n## Paused\nSome reason\n"
+        problems = lint_state.lint_string(text)
+        self.assertTrue(any("Paused" in p for p in problems))
+
+    def test_punted_section(self):
+        text = VALID_STATE + "\n## Punted\nSome reason\n"
+        problems = lint_state.lint_string(text)
+        self.assertTrue(any("Punted" in p for p in problems))
+
+
+class InvalidStage(unittest.TestCase):
+    def test_bad_stage(self):
+        text = VALID_STATE.replace("| U1 auth | merge |", "| U1 auth | review |")
+        problems = lint_state.lint_string(text)
+        self.assertTrue(any("invalid stage" in p for p in problems))
+
+    def test_all_valid_stages(self):
+        for stage in lint_state.VALID_STAGES:
+            text = VALID_STATE.replace("| U1 auth | merge |", f"| U1 auth | {stage} |")
+            problems = lint_state.lint_string(text)
+            stage_problems = [p for p in problems if "invalid stage" in p]
+            self.assertEqual(stage_problems, [], f"stage {stage!r} reported as invalid")
+
+
+class InvalidStatus(unittest.TestCase):
+    def test_bad_status_word(self):
+        text = VALID_STATE.replace("working: started", "building: started")
+        problems = lint_state.lint_string(text)
+        self.assertTrue(any("invalid status word" in p for p in problems))
+
+    def test_long_note(self):
+        long_note = "x" * 70
+        text = VALID_STATE.replace("working: started", f"working: {long_note}")
+        problems = lint_state.lint_string(text)
+        self.assertTrue(any("status note" in p and "chars" in p for p in problems))
+
+
+class TablePlacement(unittest.TestCase):
+    def test_unit_row_outside_units_section(self):
+        # Put a unit table under For you (before Units section)
+        unit_table = (
+            "| unit | stage | status | PR |\n|---|---|---|---|\n"
+            "| X1 bad | build | working: oops | #999 |\n\n"
+        )
+        text = VALID_STATE.replace("## Waiting on review\n", unit_table + "## Waiting on review\n")
+        problems = lint_state.lint_string(text)
+        self.assertTrue(any("unit table row outside" in p for p in problems))
+
+    def test_worker_row_outside_workers_section(self):
+        # Put a worker table under ## Units (before ## Workers)
+        worker_table = (
+            "| worker | role | session | worktree | units | status |\n"
+            "|---|---|---|---|---|---|\n"
+            "| bad-w | implementer | [zzz] | wt/z | X1 | working: oops |\n\n"
+        )
+        text = VALID_STATE.replace("## Workers\n", worker_table + "## Workers\n")
+        problems = lint_state.lint_string(text)
+        self.assertTrue(any("worker table row outside" in p for p in problems))
+
+
+class FileInterface(unittest.TestCase):
+    def test_lint_from_file(self):
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".md", delete=False) as f:
+            f.write(VALID_STATE)
+            f.flush()
+            problems = lint_state.lint(f.name)
+        self.assertEqual(problems, [])
+
+    def test_lint_bad_file(self):
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".md", delete=False) as f:
+            f.write("# State\nno rex session\n")
+            f.flush()
+            problems = lint_state.lint(f.name)
+        self.assertTrue(len(problems) > 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

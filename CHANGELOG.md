@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 — 2026-12-10
+- Every decision or action for the human must be in `## For you` before the lead mentions it in a message; a message alone never counts. Items waiting on others go under `## Waiting on review`.
+- The lead runs `scripts/lint_state.py` after every edit to `state.md`. The linter checks the Rex session line, required sections, table placement (unit rows in Units, worker rows in Workers), valid stage and status values, note length, and no forbidden sections (## Paused, ## Punted).
+- The `**Punted:**` line format is enforced; `## Paused` and `## Punted` sections are forbidden.
+
 ## 0.2.0 — 2026-12-08
 - Review findings are graded blocking or nit. Only blocking findings start a new round; nits go in the report's new Nits section and are fixed in one push at the end, or listed in the merge brief with a reason. The ready gate says so.
 - `sweep.py` prints `carry forward: <unit> <old>→<new>` when a ready branch only merged main since its verified tip, the PR's diff is unchanged and no file overlaps; the orchestrator moves the tips instead of rechecking.
