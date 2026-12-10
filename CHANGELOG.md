@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.5 — 2026-12-10
+- When the profile names a command that reads the forge's merge rules, it decides who must approve every PR; the lead no longer decides. A PR whose checks are still running is not the human's yet.
+
 ## 0.2.4 — 2026-12-10
 - New `## Asked by you`: every request from the human (a check, a test, an investigation) is listed with where it stands and who is doing it, until its result is under For you.
 - `## Waiting on review` is now `## Waiting on others` and holds any blocker that is someone else's: a required review, a ticket, another team, a person. The lint asks older runs to rename it.

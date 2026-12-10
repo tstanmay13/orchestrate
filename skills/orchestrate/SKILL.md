@@ -5,7 +5,7 @@ disable-model-invocation: true
 argument-hint: "<goal, ticket, 'mini <goal>' or 'resume <run>'>"
 license: MIT
 metadata:
-  version: 0.2.4
+  version: 0.2.5
 ---
 
 # orchestrate
@@ -116,7 +116,7 @@ Remove the write-up when the decision is answered, in the same edit that removes
 
 Remove an item the moment its action is observed (merged or approved per the merge watcher, the launch line's session appears, the decision is answered), and add whatever just became actionable in the same edit. When nothing is actionable the section is empty, heading kept. A `ready` unit becomes an item only when sending it for approval is the human's next move and nothing above holds it back.
 
-Required review. Some PRs can't merge until a particular person or team approves; the human merges the rest. The profile's Required review section says which. When it doesn't cover a PR, decide yourself when the unit reaches `ready`, from what the repo shows (CODEOWNERS, the area touched, the profile's rules for similar PRs), record it in the unit's status, and say it in your next report in one line with the reason, so the human can correct it. For a PR that needs one:
+Required review. Some PRs can't merge until a particular person or team approves; the human merges the rest. The profile's Required review section says which. When it names a command that asks the forge's rules (for example `can-merge`), that command decides every PR and you never decide it yourself: a PR the human may merge, bypass included, is theirs, and one whose checks are still running is not theirs yet. Otherwise, when the profile doesn't cover a PR, decide yourself when the unit reaches `ready`, from what the repo shows (CODEOWNERS, the area touched, the profile's rules for similar PRs), record it in the unit's status, and say it in your next report in one line with the reason, so the human can correct it. For a PR that needs one:
 1. From the moment you decide, the status is `in-review: <who>` and the PR has one line under `## Waiting on others`, never under For you, ending in `(not requested yet)` until the request goes out. Requesting it is the human's unless the profile lets workers do it.
 2. When the request has gone out, drop `(not requested yet)`.
 3. When it approves (the merge watcher sees it), remove the line and add `- Merge #N …` under For you. A review that asks for changes sends the unit back to `fix`.
