@@ -15,7 +15,10 @@ VALID_STATE = """\
 ## For you
 - Merge #100 — unblocks deploy [U1]
 
-## Waiting on review
+## Asked by you
+- Dependency check on #100 — verifier running [verifier-2]
+
+## Waiting on others
 - #101 access write — Platform team, required [U2]
 
 ## Units
@@ -103,7 +106,7 @@ class TablePlacement(unittest.TestCase):
             "| unit | stage | status | PR |\n|---|---|---|---|\n"
             "| X1 bad | build | working: oops | #999 |\n\n"
         )
-        text = VALID_STATE.replace("## Waiting on review\n", unit_table + "## Waiting on review\n")
+        text = VALID_STATE.replace("## Waiting on others\n", unit_table + "## Waiting on others\n")
         problems = lint_state.lint_string(text)
         self.assertTrue(any("unit table row outside" in p for p in problems))
 
@@ -152,3 +155,16 @@ class DecisionWriteUps(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SectionNames(unittest.TestCase):
+    def test_old_waiting_on_review_asks_for_rename(self):
+        text = VALID_STATE.replace("## Waiting on others", "## Waiting on review")
+        problems = lint_state.lint_string(text)
+        self.assertTrue(any("rename" in p for p in problems))
+        self.assertFalse(any("missing required section '## Waiting on others'" in p for p in problems))
+
+    def test_asked_by_you_required(self):
+        text = VALID_STATE.replace("## Asked by you\n", "## Notes\n")
+        self.assertTrue(any("Asked by you" in p for p in lint_state.lint_string(text)))
+

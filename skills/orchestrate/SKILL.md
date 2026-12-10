@@ -5,7 +5,7 @@ disable-model-invocation: true
 argument-hint: "<goal, ticket, 'mini <goal>' or 'resume <run>'>"
 license: MIT
 metadata:
-  version: 0.2.3
+  version: 0.2.4
 ---
 
 # orchestrate
@@ -58,8 +58,12 @@ Tools read `state.md` to show the human a board, so keep this shape exactly:
 ## For you
 - <verb> <target> — <what it unblocks> [<unit>]          only actions the human can take right now
 
-## Waiting on review
-- #<PR> <what it is> — <who must review>, required [<unit>]   sent for a required review that is not the human's
+## Asked by you
+- <what the human asked for> — <where it stands, a few words> [<who is doing it>]   each request from the human until its result is under For you
+
+## Waiting on others
+- #<PR> <what it is> — <who must review>, required [<unit>]   a required review that is not the human's
+- <ticket, team or person> <what we need> — <since when, who to chase> [<unit>]   any other blocker that is someone else's
 
 ## Decisions
 ### <tag>  <the question>                                      one per open decision under For you
@@ -98,7 +102,9 @@ Longer context goes in `plan.md` or the reports. Set `needs-you` before you send
 - **Recommendation**: which you'd pick and why.
 - **Links**: full URLs to the PR, ticket, thread or doc it concerns.
 
-Remove the write-up when the decision is answered, in the same edit that removes the For you line. Items waiting on other people go under `## Waiting on review`, never For you.
+Remove the write-up when the decision is answered, in the same edit that removes the For you line. Anything the run is blocked on that someone else must do goes under `## Waiting on others`, never For you: a required review, a ticket another team owns, an access request, an answer from a person. Say who it waits on and since when, and link the ticket or thread. Older runs call this section `## Waiting on review`; rename it when you next edit the file.
+
+**Asked by you.** When the human asks for work (a check, a test, an investigation, a draft), add a line under `## Asked by you` in the same turn you start it, saying where it stands and who is doing it (`[verifier-2]`, `[subagent]`). Keep the status current as it moves (`started`, `waiting for the dev deploy`, `verifier running`). When the result is under For you (or the request needed no result), remove the line in the same edit. The human reads this list to know their requests are actually happening, so never leave a request off it or a finished one on it.
 
 **Lint after every edit.** After every edit to `state.md`, the lead runs `python3 -I scripts/lint_state.py <path>` and fixes what it reports before continuing.
 
@@ -111,11 +117,11 @@ Remove the write-up when the decision is answered, in the same edit that removes
 Remove an item the moment its action is observed (merged or approved per the merge watcher, the launch line's session appears, the decision is answered), and add whatever just became actionable in the same edit. When nothing is actionable the section is empty, heading kept. A `ready` unit becomes an item only when sending it for approval is the human's next move and nothing above holds it back.
 
 Required review. Some PRs can't merge until a particular person or team approves; the human merges the rest. The profile's Required review section says which. When it doesn't cover a PR, decide yourself when the unit reaches `ready`, from what the repo shows (CODEOWNERS, the area touched, the profile's rules for similar PRs), record it in the unit's status, and say it in your next report in one line with the reason, so the human can correct it. For a PR that needs one:
-1. From the moment you decide, the status is `in-review: <who>` and the PR has one line under `## Waiting on review`, never under For you, ending in `(not requested yet)` until the request goes out. Requesting it is the human's unless the profile lets workers do it.
+1. From the moment you decide, the status is `in-review: <who>` and the PR has one line under `## Waiting on others`, never under For you, ending in `(not requested yet)` until the request goes out. Requesting it is the human's unless the profile lets workers do it.
 2. When the request has gone out, drop `(not requested yet)`.
 3. When it approves (the merge watcher sees it), remove the line and add `- Merge #N …` under For you. A review that asks for changes sends the unit back to `fix`.
 
-A PR the human may merge alone goes straight to `- Merge #N …` (or `Approve and merge`) under For you. Keep the `## Waiting on review` heading even when empty.
+A PR the human may merge alone goes straight to `- Merge #N …` (or `Approve and merge`) under For you. Keep the `## Waiting on others` and `## Asked by you` headings even when empty.
 
 `<run>` is `YYYY-MM-DD-<slug>`. Inside a terminal manager that names the session (see [references/workers.md](references/workers.md), Terminal managers), use that name as the slug and record the session in `state.md` as that section says. On `resume <run>`, read `plan.md`, `state.md` and the newest reports and verifications, then go to Monitor. If `state.md` has a `**Closed:**` line, remove it: the run is open again.
 
@@ -204,7 +210,7 @@ Check understanding instead of asking "any questions?", scaled to risk (the prof
 
 A unit leaves `ready` the moment anything reopens it (a review asking for a change, the human's included; a new commit; red CI; a conflict): set it to `working` and `fix` before routing the work.
 
-In every status message, list `ready` units under Ready to send for approval, with the PR link and the approver when the repo or profile names one, and `in-review` units under Waiting on review. A unit missing any gate of ours is not in that list, green CI or not.
+In every status message, list `ready` units under Ready to send for approval, with the PR link and the approver when the repo or profile names one, and `in-review` units under Waiting on others. A unit missing any gate of ours is not in that list, green CI or not.
 
 After merge, a unit is verified at a SHA, not in an environment. Run the verifier's "Needs a real run" and the runner's "Not run" lists, yourself or through a worker, once the change is deployed, and record the result. The unit closes when that list is done or handed to the human.
 

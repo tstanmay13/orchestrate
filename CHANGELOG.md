@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.4 — 2026-12-10
+- New `## Asked by you`: every request from the human (a check, a test, an investigation) is listed with where it stands and who is doing it, until its result is under For you.
+- `## Waiting on review` is now `## Waiting on others` and holds any blocker that is someone else's: a required review, a ticket, another team, a person. The lint asks older runs to rename it.
+
 ## 0.2.3 — 2026-12-10
 - Every decision under For you ends in a `[tag]` and has a `### <tag> <question>` write-up under a new `## Decisions` section: background, options and what each leads to, recommendation, links. The human decides from the write-up without reading the run. `lint_state.py` checks it.
 

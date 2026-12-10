@@ -2,7 +2,7 @@
 
 Checks:
 - **Rex session:** line present
-- Required sections: For you, Waiting on review, Units, Workers
+- Required sections: For you, Asked by you, Waiting on others (or the older Waiting on review), Units, Workers
 - Unit rows only under ## Units, worker rows only under ## Workers
 - Stage values from the documented list
 - Status words from the documented list
@@ -95,7 +95,7 @@ def _lint_lines(lines: list[str]) -> list[str]:
     table_headers: list[str] | None = None
     in_table = False  # True after a header + separator pair
 
-    required_sections = {"For you", "Waiting on review", "Units", "Workers"}
+    required_sections = {"For you", "Asked by you", "Waiting on others", "Units", "Workers"}
 
     for lineno_0, raw in enumerate(lines):
         lineno = lineno_0 + 1
@@ -199,6 +199,9 @@ def _lint_lines(lines: list[str]) -> list[str]:
     if not has_rex_session:
         problems.append("line 1: missing **Rex session:** line")
 
+    if "Waiting on review" in sections_found:
+        sections_found.add("Waiting on others")
+        problems.append("line 1: rename '## Waiting on review' to '## Waiting on others'")
     for sect in sorted(required_sections - sections_found):
         problems.append(f"line 1: missing required section '## {sect}'")
 
