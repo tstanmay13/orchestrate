@@ -106,6 +106,15 @@ Remove the write-up when the decision is answered, in the same edit that removes
 
 **Asked by you.** When the human asks for work (a check, a test, an investigation, a draft), add a line under `## Asked by you` in the same turn you start it, saying where it stands and who is doing it (`[verifier-2]`, `[subagent]`). Keep the status current as it moves (`started`, `waiting for the dev deploy`, `verifier running`). When the result is under For you (or the request needed no result), remove the line in the same edit. The human reads this list to know their requests are actually happening, so never leave a request off it or a finished one on it.
 
+**Write what the pad shows for the human.** Every line under `## For you`, `## Asked by you` and `## Waiting on others` is read on the pad by someone who hasn't read the run. Say what was asked and what came of it, in plain words:
+- Name the thing by what it does for people, not by its id: "let people's own API clients open the private docs they can open on the web", not "F1 fix".
+- Say the outcome so far and the next step a person would care about: "done and checked; updating it with main, then it's yours to merge". Not the mechanics: no commit SHAs, gate or check names, worker names, pins, rounds or verifier verdicts.
+- Unit ids, decision tags and finding ids (`U3`, `D5`, `F1`, `W1c`) go only in the trailing `[tag]`, which the pad hides. PRs stay as `#N`, since the pad links them.
+- One line, at most about 20 words before the `[tag]`.
+
+Before: `- F1 fix: clients read privileged docs; knowledge review — #812 open; verifier PASS; merging main forward to clear router pins; then label item for you [lead]`
+After: `- Let people's own API clients open the private docs they can open on the web — #812 is done and checked; updating it, then it's yours to merge [lead]`
+
 **Lint after every edit.** After every edit to `state.md`, the lead runs `python3 -I scripts/lint_state.py <path>` and fixes what it reports before continuing.
 
 `## For you` is the human's to-do list and the only thing tools alert on. An item belongs there only when all of these hold:

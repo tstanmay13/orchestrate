@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.7 — 2026-12-10
+- Lines the pad shows (For you, Asked by you, Waiting on others) are written for someone who hasn't read the run: what was asked and what came of it, in plain words. Ids go only in the trailing tag; no SHAs, gate names or worker names.
+
 ## 0.2.6 — 2026-12-10
 - Every agent pane starts in a worktree or the repository, never the run folder: an untrusted folder shows a trust prompt nobody answers and the pane exits. The lead checks each new pane started.
 
