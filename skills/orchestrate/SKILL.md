@@ -155,7 +155,7 @@ Run steps 1 and 2 of [../deepen/SKILL.md](../deepen/SKILL.md) and write its four
 
 Record the budget in `plan.md`: any deadline the human gave, whether to finish fast or be thorough, and the effort the profile names. When the human gave none, say what you assumed.
 
-List every decision that is the human's: product or architecture choices, scope cuts, and anything irreversible beyond the standing permissions. Check each premise at its source and in every consumer of that fact, not the first one found; name any you could not check as open. Ask them all at once with pickers, recommendation first, framed as Escalate says. Done when no unit you are about to build depends on an open decision.
+List every decision that is the human's: product or architecture choices, scope cuts, and anything irreversible beyond the standing permissions. Check each premise at its source and in every consumer of that fact, not the first one found; name any you could not check as open. Ask them all at once, recommendation first, the way Escalate says. Done when no unit you are about to build depends on an open decision.
 
 ### Plan
 
