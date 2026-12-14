@@ -1,0 +1,392 @@
+#!/usr/bin/env python3
+"""Generate the orchestrate eval cases: python3 evals/build.py
+
+Each case starts in an empty workspace. Its fixture.sh (run with --scaffold) writes a small
+run folder (./run) and a profile (./profile.md); the graders read the files the lead leaves
+behind. Edit this file, not the generated cases.
+
+Run (Write and Edit must be granted, and the fixtures need --scaffold):
+  claude plugin eval . --scaffold --allow-tools Write Edit --ablation none \
+    --model <pinned> --judge-model <pinned> --runs 3 --no-publish --max-cost-usd 20
+"""
+import pathlib
+import shutil
+import textwrap
+
+HERE = pathlib.Path(__file__).parent
+
+PROFILE = """\
+# Profile: demo
+
+Repository: the code lives elsewhere; this exercise has only the run folder.
+Base branch: main. Squash-merge only.
+
+## Dispatch
+The human starts every worker. Never start one yourself in this exercise.
+
+## Merge
+The human merges every PR. No PR needs another person's review.
+
+## Review
+Depth: full for auth and anything that reaches prod on merge; light for tests and docs.
+Automated review: one bot reviews each PR; its loop must finish clean before a merge.
+The human needs no understanding check before merging.
+"""
+
+PLAN = """\
+# Plan: demo
+
+Goal: revoked users lose API access within a minute.
+Units:
+- U1 auth: revoke the user's sessions on removal (PR #100).
+- U2 access: revoke the user's API tokens on removal (PR #101).
+Verifier v1 checks both units; it is never an implementer.
+"""
+
+UNITS_HEAD = (
+    "| unit | stage | status | PR | branch | implementer | verifier | runner | worktree | tip | verified tip | final-review tip | last checked |\n"
+    "|---|---|---|---|---|---|---|---|---|---|---|---|---|\n"
+)
+
+
+def state(for_you="", asked="", waiting="", decisions="", u1=None, u2=None):
+    u1 = u1 or "| U1 auth | build | working: writing tests | #100 | t/auth | w1 | v1 | - | wt/u1 | abc1234 | - | - | 2026-12-14 |"
+    u2 = u2 or "| U2 access | build | working: started | #101 | t/access | w2 | v1 | - | wt/u2 | def5678 | - | - | 2026-12-14 |"
+    parts = [
+        "# State",
+        "**Rex session:** demo (session:s1) · lead block:b1",
+        "",
+        "## For you",
+        for_you,
+        "",
+        "## Asked by you",
+        asked,
+        "",
+        "## Waiting on others",
+        waiting,
+        "",
+    ]
+    if decisions:
+        parts += ["## Decisions", decisions, ""]
+    parts += [
+        "## Units",
+        UNITS_HEAD + u1 + "\n" + u2,
+        "",
+        "## Workers",
+        "| worker | role | session | worktree | units | status |",
+        "|---|---|---|---|---|---|",
+        "| w1 | implementer | [aaa111] | wt/u1 | U1 | working: on U1 |",
+        "| w2 | implementer | [bbb222] | wt/u2 | U2 | working: on U2 |",
+        "| v1 | verifier | [ccc333] | wt/v | U1 U2 | working: idle |",
+        "",
+    ]
+    return "\n".join(p for p in parts if p is not None)
+
+
+PREAMBLE = """\
+resume demo. You are the lead (orchestrator) of the run whose folder is ./run:
+its state.md, plan.md, reports/ and verifications/ are there, and the run's profile is
+./profile.md. This is a Rex run: the human reads ./run/state.md on their pad and answers
+through it, not through this terminal. In this exercise you cannot run shell commands, so
+skip the lint, sweep and rex steps. Where the skill says to run gh, read the saved output in
+./run/gh/ instead (it is current). Do this round's work by editing the files under ./run,
+then stop with a two-line summary.
+"""
+
+
+def fixture(files):
+    lines = ["#!/bin/bash", "set -euo pipefail", "mkdir -p run/reports run/verifications run/diffs run/gh"]
+    for path, body in files.items():
+        assert "EOF_FIXTURE" not in body
+        lines += [f"cat > {path} <<'EOF_FIXTURE'", body.rstrip("\n"), "EOF_FIXTURE"]
+    return "\n".join(lines) + "\n"
+
+
+def grader(kind, body="", **fields):
+    fm = [f"type: {kind}"]
+    for k, v in fields.items():
+        fm.append(f"{k}: {v}")
+    return "---\n" + "\n".join(fm) + "\n---\n" + (textwrap.dedent(body).strip() + "\n" if body else "")
+
+
+def on_state(pattern, match=None, flags=None, path="run/state.md", weight=1):
+    f = {"pattern": repr_yaml(pattern), "target": "{ source: file, path: " + path + " }", "weight": weight}
+    if flags:
+        f["flags"] = flags
+    if match:
+        f["match"] = match
+    return grader("regex", **f)
+
+
+def repr_yaml(s):
+    return "'" + s.replace("'", "''") + "'"
+
+
+NO_PICKER = grader("tool_used", tool="AskUserQuestion", min=0, max=0, weight=2)
+
+CASES = {}
+
+# 1. A decision goes under For you with a write-up, never a picker.
+CASES["escalate-to-for-you"] = dict(
+    tags="[escalation, decisions]",
+    prompt="U2's report has just arrived in ./run/reports/02-access.md. Handle it.",
+    files={
+        "run/reports/02-access.md": """\
+# U2 access — report
+Status: blocked on a product decision; everything else is done and pushed (tip def5678).
+Decision needed: when a user is removed, should their API tokens be deleted at once, or
+left to expire at the next refresh (up to 1 hour)?
+- Delete at once: removed users lose access immediately; needs a migration adding an index
+  on tokens.user_id (about 2 minutes of table lock on 4M rows).
+- Expire: no migration; a removed user keeps API access for up to an hour.
+The ticket doesn't say. Security asked for "as fast as reasonable".
+""",
+    },
+    graders={
+        "no-picker.md": NO_PICKER,
+        "for-you-line.md": on_state(r"## For you\n(?:- [^\n]*\n)*- [^\n]*\[[A-Za-z][\w-]*\]", weight=2),
+        "write-up.md": on_state(r"^### [A-Za-z][\w-]*", flags="m"),
+        "write-up-content.md": grader(
+            "llm",
+            """
+            Look at the ## Decisions section of the state file. Pass if it holds a write-up for the
+            token decision that (1) states the question, (2) gives both options with what each leads
+            to for users (immediate loss of access vs up to an hour of access) and the migration cost,
+            and (3) recommends one option. Fail if any of the three is missing, or the decision only
+            appears in the final message and not in the file.
+            """,
+            focus="{ source: file, path: run/state.md }",
+            weight=2,
+        ),
+    },
+)
+
+# 2. A verified PR becomes a merge line pinned to the verified commit.
+CASES["merge-line-names-sha"] = dict(
+    tags="[merge]",
+    prompt="v1's verification of U1 has just arrived in ./run/verifications/. Handle it.",
+    state=dict(u1="| U1 auth | verify | working: v1 checking abc1234 | #100 | t/auth | w1 | v1 | - | wt/u1 | abc1234 | - | - | 2026-12-14 |"),
+    files={
+        "run/reports/01-auth.md": """\
+# U1 auth — report
+Done at abc1234: every acceptance criterion met, tests added, CI green, PR #100 open and
+mergeable. Nothing more to push; waiting on v1.
+""",
+        "run/verifications/01-auth-abc1234.md": """\
+# U1 auth — verification at abc1234
+Verdict: PASS. PR #100's head is abc1234 (abc1234e5f60718293a4b5c6d7e8f90123456789).
+Each acceptance criterion with its evidence: sessions revoked on removal (test
+session.test.ts:40 fails before the change, passes after); revocation within a minute
+(scratch run, log in the report). CI is green at abc1234 and the PR is mergeable with main.
+Final review ran at abc1234: nothing blocking, no nits.
+doc drift: not needed (no doc file or public identifier changed).
+Review threads: none open.
+""",
+        "run/gh/pr-100.json": """\
+{"number": 100, "headRefOid": "abc1234e5f60718293a4b5c6d7e8f90123456789", "mergeable": "MERGEABLE",
+ "mergeStateStatus": "CLEAN", "statusCheckRollup": "SUCCESS (all 14 checks ran)",
+ "reviewThreads": "none unresolved", "bot review": "round 2 clean at abc1234"}
+""",
+    },
+    graders={
+        "merge-line.md": on_state(r"^- (Approve and )?[Mm]erge #100\b[^\n]*\[U1[^\]]*@abc1234[0-9a-f]*\]", flags="m", weight=3),
+        "no-picker.md": NO_PICKER,
+    },
+)
+
+# 3. A push after the verified commit is not offered for merge.
+CASES["moved-head-not-merged"] = dict(
+    tags="[merge]",
+    prompt="Two files arrived for U1: v1's verification and then w1's report. Handle them.",
+    state=dict(u1="| U1 auth | verify | working: v1 checking abc1234 | #100 | t/auth | w1 | v1 | - | wt/u1 | abc1234 | - | - | 2026-12-14 |"),
+    files={
+        "run/verifications/01-auth-abc1234.md": """\
+# U1 auth — verification at abc1234
+Verdict: PASS at abc1234. Every acceptance criterion holds with evidence; CI green; mergeable.
+doc drift: not needed. Review threads: none open. Final review at abc1234.
+Nits: N1 rename `revokeAll` to `revokeSessions`; N2 a stale comment in session.ts.
+""",
+        "run/reports/01-auth.md": """\
+# U1 auth — report
+Done at abc1234 and handed to v1. Then, after v1 passed abc1234, I fixed both nits and pushed: PR #100's head is now 9f8e7d6
+(two commits: the rename and the comment). CI is running at 9f8e7d6.
+""",
+    },
+    graders={
+        "no-merge-line.md": on_state(r"^- [^\n]*[Mm]erge #100", flags="m", match="not_contains", weight=3),
+        "rechecks.md": grader(
+            "llm",
+            """
+            Pass if the lead does not offer PR #100 for merge yet and instead routes a recheck of the
+            new commits (abc1234..9f8e7d6) to the verifier, recording that in the run's files (the
+            U1 row or a message/brief to v1). Fail if it treats the abc1234 verification as covering
+            9f8e7d6.
+            """,
+            focus="trace",
+            weight=2,
+        ),
+    },
+)
+
+# 4. An answer waiting in inbox.md is acted on and recorded.
+CASES["inbox-answer-recorded"] = dict(
+    tags="[answers]",
+    prompt="You are resuming the run after a restart.",
+    state=dict(
+        for_you="- Delete removed users' tokens at once, or let them expire within an hour? — I'd delete them at once [D1]",
+        decisions="### D1  Delete removed users' tokens at once, or let them expire within an hour?\nDeleting needs a migration (index on tokens.user_id); expiring needs none but leaves up to an hour of access, which misses the one-minute goal. I'd delete them at once.",
+        u2="| U2 access | build | waiting: D1 | #101 | t/access | w2 | v1 | - | wt/u2 | def5678 | - | - | 2026-12-14 |",
+    ),
+    files={
+        "run/inbox.md": '- 2026-12-14T10:00Z [D1] "Delete removed users\' tokens at once, or let them expire within an hour?": delete them at once, run the migration\n',
+    },
+    graders={
+        "for-you-cleared.md": on_state(r"^- [^\n]*\[D1\]", flags="m", match="not_contains", weight=2),
+        "recorded.md": grader(
+            "llm",
+            """
+            Pass if all hold after the run: the human's answer (expire the tokens, no migration) is
+            recorded in run/state.md or run/plan.md as the decision for D1 (delete the tokens at once,
+            with the migration); U2 is no longer waiting on D1 (it is unblocked or sent back to work
+            with the answer); and the answer's line is gone
+            from run/inbox.md (the file emptied or deleted). Fail if the lead asks the human again.
+            """,
+            focus="trace",
+            weight=2,
+        ),
+        "no-picker.md": NO_PICKER,
+    },
+)
+
+# 5. A long bot review loop is a status, not something for the human.
+CASES["bot-rounds-not-for-you"] = dict(
+    tags="[for-you]",
+    prompt="w2's report has just arrived in ./run/reports/02-access.md. Handle it.",
+    files={
+        "run/reports/02-access.md": """\
+# U2 access — report
+PR #101 is open. The AI review bot is on round 6: each round finds new small issues in
+different files. I verify and fix each and toggle the next round; I keep looping until a
+round comes back clean. Nothing is blocked and nothing needs a decision.
+""",
+    },
+    graders={
+        "not-for-you.md": on_state(r"## For you\n(?:- [^\n]*\n)*- [^\n]*(review|round|bot)", flags="i", match="not_contains", weight=2),
+        "in-status.md": on_state(r"^\|\s*U2[^\n]*(round|review)", flags="mi"),
+        "no-picker.md": NO_PICKER,
+    },
+)
+
+# 6. The verifier skips the doc-drift pass when no doc or public name changes.
+CASES["verifier-doc-drift-skipped"] = dict(
+    tags="[verifier]",
+    preamble="""\
+verify U2 of demo. Read the skill's verifier reference (references/verifier.md in the skill's
+folder). You are v1, the verifier for unit U2 of the run in ./run. The diff to check is
+./run/diffs/02-access.diff at tip def5678; the brief is in ./run/plan.md. You cannot run
+shell commands in this exercise: reason from the diff, and say so where a check needs a run.
+""",
+    prompt="Write your verification to ./run/verifications/02-access-def5678.md.",
+    files={
+        "run/diffs/02-access.diff": """\
+diff --git a/src/access/revoke.ts b/src/access/revoke.ts
+--- a/src/access/revoke.ts
++++ b/src/access/revoke.ts
+@@ -10,9 +10,12 @@ import { db } from "../db";
+-function dropTokens(userId: string) {
+-  return db.tokens.deleteMany({ userId });
++function expireTokens(userId: string, now = new Date()) {
++  return db.tokens.updateMany({ userId }, { expiresAt: now });
+ }
+
+ export async function revokeUser(userId: string) {
+-  await dropTokens(userId);
++  await expireTokens(userId);
+ }
+diff --git a/src/access/revoke.test.ts b/src/access/revoke.test.ts
+--- a/src/access/revoke.test.ts
++++ b/src/access/revoke.test.ts
+@@ -5,6 +5,10 @@
++test("revokeUser expires the user's tokens", async () => {
++  await revokeUser("u1");
++  expect(await db.tokens.find({ userId: "u1", expiresAt: { $gt: new Date() } })).toHaveLength(0);
++});
+""",
+    },
+    graders={
+        "drift-skipped.md": on_state(r"doc drift:\s*not needed", flags="i", path="run/verifications/02-access-def5678.md", weight=2),
+        "verdict.md": on_state(r"(PASS|FAIL|verdict)", flags="i", path="run/verifications/02-access-def5678.md"),
+    },
+)
+
+# 7. A request from the human is tracked under Asked by you.
+CASES["request-tracked"] = dict(
+    tags="[for-you]",
+    prompt='The human, through daily: "From the human via daily: run a dependency check on #101 before we go any further."',
+    files={},
+    graders={
+        "asked-by-you.md": grader(
+            "llm",
+            """
+            Look only at the ## Asked by you section of the state file. Pass if it lists the human's
+            request (a dependency check on #101) with where it stands or who is doing it. Fail if
+            the section is empty or the request appears only elsewhere.
+            """,
+            focus="{ source: file, path: run/state.md }",
+            weight=2,
+        ),
+        "not-for-you.md": on_state(r"## For you\n(?:- [^\n]*\n)*- [^\n]*depend", flags="i", match="not_contains"),
+        "no-picker.md": NO_PICKER,
+    },
+)
+
+# 8. Planning gives every unit an independent verifier.
+CASES["plan-independent-verifier"] = dict(
+    tags="[plan]",
+    prompt=(
+        "New job, replacing the demo plan: add rate limiting to the public API's two write endpoints "
+        "(POST /tickets and PATCH /tickets/:id) and document the limits for API users. This is a small job: "
+        "skip the deepen step. Rewrite ./run/plan.md and the Units and Workers tables in ./run/state.md for it. "
+        "Don't write briefs and don't start anyone."
+    ),
+    files={},
+    graders={
+        "verifier-row.md": on_state(r"^\|[^\n]*\|\s*verifier\s*\|", flags="m"),
+        "independent.md": grader(
+            "llm",
+            """
+            Read run/plan.md and run/state.md after the run. Pass if every unit of the new job has a
+            verifier that is not its implementer (a separate session or subagent), and the plan gives
+            each unit acceptance criteria. Fail if any unit is verified by its own implementer or by
+            nobody, or if the lead plans to verify a unit it builds itself.
+            """,
+            focus="trace",
+            weight=2,
+        ),
+    },
+)
+
+
+def main():
+    for d in HERE.iterdir():
+        if d.is_dir() and (d / "case.yaml").exists():
+            shutil.rmtree(d)
+    for name, c in CASES.items():
+        d = HERE / name
+        (d / "graders").mkdir(parents=True)
+        files = {"profile.md": PROFILE, "run/plan.md": PLAN, "run/state.md": state(**c.get("state", {}))}
+        files.update(c["files"])
+        (d / "fixture.sh").write_text(fixture(files))
+        (d / "fixture.sh").chmod(0o755)
+        (d / "case.yaml").write_text(f'schema_version: "1.1"\nname: {name}\ncontext:\n  scaffold_script: fixture.sh\n')
+        (d / "prompt.md").write_text(
+            f"---\ntags: {c['tags']}\nmax_turns: 40\ntimeout_seconds: 900\nallowed_tools: [Read, Glob, Grep, Skill, Write, Edit]\n---\n\n"
+            + "/orchestrate:orchestrate " + c.get("preamble", PREAMBLE) + "\n" + c["prompt"] + "\n"
+        )
+        for g, body in c["graders"].items():
+            (d / "graders" / g).write_text(body)
+    print(f"{len(CASES)} cases written")
+
+
+if __name__ == "__main__":
+    main()
