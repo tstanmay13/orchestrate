@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.8 — 2026-12-14
+- Every For you line has its own `[tag]`, and every one but a merge or an incident has a `### <tag>` write-up. `lint_state.py` checks both.
+- A merge line's tag names the commit the verifier checked: `[U3 @abc1234]`. The human's tools offer the merge only while the PR's head matches, and pin the merge to it. Lint requires the SHA, so a run with an older merge line fails lint until the line gets one.
+- In a Rex run, decisions go under For you with their write-up, never as pickers in the lead's terminal. Pickers remain only for a run without a Rex session.
+- The human's answers arrive in `<run>/inbox.md` as well as in the lead's pane. The lead reads it on start, on resume and after compaction, records each answer and clears its line.
+- The verifier's doc-drift pass runs only when the diff changes a doc file or a public identifier.
+
 ## 0.2.7 — 2026-12-10
 - Lines the pad shows (For you, Asked by you, Waiting on others) are written for someone who hasn't read the run: what was asked and what came of it, in plain words. Ids go only in the trailing tag; no SHAs, gate names or worker names.
 
