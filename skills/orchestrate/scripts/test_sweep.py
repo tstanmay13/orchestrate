@@ -189,7 +189,7 @@ INLINE = """| unit | implementer | verifier | status | PR |
 
 class ForYou(unittest.TestCase):
     def test_for_you_items_are_read_and_waiting_notes_are_not(self):
-        text = "# State\n\n## For you\n- Approve and merge #18791 — prod alerts [U3]\n- Paste the runner launch line [R1]\n\n## Units\n| unit | status |\n|---|---|\n| U4 x | waiting: Miroslav's review |\n"
+        text = "# State\n\n## For you\n- Approve and merge #18791 — prod alerts [U3]\n- Paste the runner launch line [R1]\n\n## Units\n| unit | status |\n|---|---|\n| U4 x | waiting: Alex's review |\n"
         _, needs, _ = sweep.parse_state("r", text)
         self.assertEqual(needs, ["Approve and merge #18791 — prod alerts [U3]", "Paste the runner launch line [R1]"])
 

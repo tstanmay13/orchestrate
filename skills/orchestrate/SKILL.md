@@ -57,6 +57,7 @@ inbox.md       the human's answers to For you items, appended by their tools (on
 - `## For you` holds only what the human alone can do now (merge, approve, decide, paste, fix a login), one verb-first line each, ending in its own `[tag]`. Write it there BEFORE mentioning it in any message. Every line but a merge gets a `### <tag>` write-up under `## Decisions`: background, options and what each leads to, your recommendation, links. Decisions never go to a picker in a Rex run.
 - A merge line's tag names the verified commit, `[U3 @abc1234]`, and goes up only when the merge gate holds at that commit.
 - Anything that waits on someone else (a review, CI, a verifier, a long bot loop) is a unit's status or a `## Waiting on others` line, never For you.
+- An automated review loop runs until a round comes back clean, however many rounds that takes. Never stop it, cap it or ask the human whether to; note the round in the unit's status (`working: ai-review round 6`).
 - Each request from the human goes under `## Asked by you`, with where it stands, until its result is under For you.
 - Lines are for someone who hasn't read the run: what it does for people and the next step, no SHAs or gate names outside the tag.
 - Punt with a `**Punted:**` line under `**Rex session:**`; never a `## Paused` or `## Punted` section.
