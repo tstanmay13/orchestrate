@@ -80,3 +80,9 @@ Entries below that predate this format have no Status line; their rules are in t
 - **Monitors passed review by reading, yet Datadog rejected one query and eight full definitions** (options were never validated). Practice: validate the whole committed artifact (query plus options) with the vendor's validator, and list what was validated.
 - **A step that posts to Datadog merged with "no key on PR runs"; the secret was environment-scoped, so the first scheduled run on main sent nothing.** Practice: when a secret blocks a PR run, check where it is defined and that the real trigger can read it, before merge.
 - **The orchestrator handed a worker a docs sentence that was false after the first run, and the worker changed behaviour to match it.** Practice: check a user-facing sentence against the contract in every state before handing it over; when a docs line is false, fix the line, not the agreed behaviour.
+
+## At close
+
+Add a verifier scorecard, counted from the `F<n>` lines in `verifications/` and what turned up after a pass: findings by severity; the share fixed, declined and not-a-problem; unreachable findings that still got a test; cross-unit findings; escapes (a defect found after the verifier passed that SHA), each marked "in the diff it saw" or "added after the pass"; and test lines against code lines per PR. Rising escapes inside the diff mean the verifier needs work; escapes added after the pass mean the merge gate was skipped.
+
+When the run used a model the promoted rules were not written against, say so in the closing report and propose the rule review in references/lessons.md: rules are retired, not only added.

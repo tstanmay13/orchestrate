@@ -23,7 +23,7 @@ Branch: <branch>   Tip: <full SHA, pushed? yes/no>   PR: <url or none>
 <Findings graded as nits (wording, naming, a small refactor, a test the profile's likelihood rule doesn't require), one line each with its source. They don't start a new review round. When no blocking finding is left, fix them all in one push; one left unfixed is listed here with its reason. Empty if none.>
 
 ## Decisions needed
-<Each as a question with options and your recommendation, framed as SKILL.md's Escalate section says: impact on the people who use the product first, then production, then the technical detail. A blocker states what users face while it stays blocked. Empty if none.>
+<Each as a question with options and your recommendation, framed as references/state-format.md, Framing a decision, says: impact on the people who use the product first, then production, then the technical detail. A blocker states what users face while it stays blocked. Empty if none.>
 
 ## Drafts for the human
 <Comments meant for a tracker or a review thread, ready to paste, each labelled with where it goes, in the voice the profile names. Do not post these yourself unless the profile allows it.>

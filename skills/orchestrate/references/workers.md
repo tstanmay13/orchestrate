@@ -80,3 +80,7 @@ Write whether a hold means "keep working, but do not push" or "stop and wait". N
 ## Starting a run
 
 The orchestrate skill is reserved for the human to invoke; the model cannot start it. When the human asks for a run, give them the exact `/orchestrate ...` line, or a prompt file that starts with it, to paste.
+
+## Human launches
+
+With `Dispatch: human` the orchestrator starts no worker itself. Per unit, give one `&&`-chained line: fetch the base, create the worktree and branch, `cd` in, open a session named `<run>-<unit>` on the unit's model. When it appears in the agent listing, send its first prompt yourself (profile, brief, report path, report contract, acknowledge me) and wait for the acknowledgment. The verifier's line (`<run>-verifier`, its own detached worktree) goes in the same batch as the first wave's, so the human pastes once and it is warm when the first unit is ready. The runner's line (`<run>-runner`) goes out when the first checkpoint's units are nearly ready.
