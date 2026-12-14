@@ -235,7 +235,7 @@ Bring the human in only for:
 - a unit that failed twice;
 - instructions that contradict each other.
 
-Send them as one batch of pickers with your recommendation and the evidence. Frame each by who uses the product first: who notices, what they see or can't do under each option, and what happens to them while it waits. Then the production impact: what could break, degrade or cost more and where; whether stored data or anything irreversible is touched; how a failure would show and who gets paged; how it is rolled back and how long that takes. Then the technical detail. Say plainly when an option has no user or production impact. Use a push notification if one is available. Everything else waits for the closing report.
+Put each one under `## For you` with its `### <tag>` write-up under `## Decisions`, with your recommendation and the evidence: in a Rex run the human answers from the pad, through daily, and an AskUserQuestion picker in your own terminal is a second channel nobody watches. Only a run without a `**Rex session:**` line, where the human talks to you directly, asks with one batch of pickers instead. Frame each by who uses the product first: who notices, what they see or can't do under each option, and what happens to them while it waits. Then the production impact: what could break, degrade or cost more and where; whether stored data or anything irreversible is touched; how a failure would show and who gets paged; how it is rolled back and how long that takes. Then the technical detail. Say plainly when an option has no user or production impact. Everything else waits for the closing report.
 
 ### Close
 
