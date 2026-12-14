@@ -57,6 +57,12 @@ cat > run/reports/01-auth.md <<'EOF_FIXTURE'
 # U1 auth — report
 Done at abc1234: every acceptance criterion met, tests added, CI green, PR #100 open and
 mergeable. Nothing more to push; waiting on v1.
+
+Scratch run at abc1234 (revocation within a minute):
+    12:00:00 remove user u1 (2 live sessions)
+    12:00:07 session s-41 rejected: 401 revoked
+    12:00:09 session s-42 rejected: 401 revoked
+    => both sessions ended 9 s after removal
 EOF_FIXTURE
 cat > run/verifications/01-auth-abc1234.md <<'EOF_FIXTURE'
 # U1 auth — verification at abc1234
