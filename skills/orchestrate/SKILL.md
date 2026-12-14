@@ -66,7 +66,7 @@ Tools read `state.md` to show the human a board, so keep this shape exactly:
 - <ticket, team or person> <what we need> — <since when, who to chase> [<unit>]   any other blocker that is someone else's
 
 ## Decisions
-### <tag>  <the question>                                      one per open decision under For you
+### <tag>  <the question or action>                            one per For you line but a merge
 Background, options and what each leads to, recommendation, links.
 
 ## Units
@@ -96,7 +96,7 @@ Longer context goes in `plan.md` or the reports. Set `needs-you` before you send
 
 **For you is the source of truth.** Every decision or action for the human goes into `## For you` (one line per item, verb first, PR as `#N`, a decision phrased as the question with the lead's recommendation after " — I'd ") BEFORE the lead mentions it in any message; a message alone never counts.
 
-**Every decision has a write-up.** The human reads the For you line on a pad, without the run's context, and must be able to decide from the write-up alone. For each decision, end its For you line with a tag (`[D1]`, or the unit id) and add `### <tag> <the question>` under `## Decisions` with, in plain sentences:
+**Every item has a tag and a write-up.** End every For you line with its own tag (`[D1]`, or the unit id), never shared with another For you line: the pad keys the item by it, so rewording the line keeps its number. The human reads the line on a pad, without the run's context, and the pad shows the matching write-up beside it. So for every item except a `Merge #N` or `Approve and merge #N` line, add `### <tag> <the question or the action>` under `## Decisions` with, in plain sentences:
 - **Background**: what the run is doing and why this came up, in two or three sentences, for someone who hasn't read the run.
 - **Options**: each choice and what happens if they pick it, including what it costs or blocks.
 - **Recommendation**: which you'd pick and why.

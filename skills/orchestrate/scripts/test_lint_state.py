@@ -152,6 +152,23 @@ class DecisionWriteUps(unittest.TestCase):
         text = VALID_STATE.replace("- Merge #100 — unblocks deploy [U1]", "- Ship the new flag now? — I'd ship it")
         self.assertTrue(any("no [tag]" in p for p in lint_state.lint_string(text)))
 
+    def test_do_item_needs_write_up_but_merge_does_not(self):
+        text = VALID_STATE.replace("- Merge #100 — unblocks deploy [U1]", "- Merge #100 — unblocks deploy [U1]\n- File the two tickets for their owners [D2]")
+        problems = lint_state.lint_string(text)
+        self.assertTrue(any("item [D2] has no '### D2'" in p for p in problems))
+        self.assertFalse(any("[U1]" in p for p in problems))
+
+    def test_every_line_needs_its_own_tag(self):
+        text = VALID_STATE.replace("- Merge #100 — unblocks deploy [U1]", "- Merge #100 — unblocks deploy [U1]\n- Approve and merge #101 [U1]\n- Merge #102")
+        problems = lint_state.lint_string(text)
+        self.assertTrue(any("[U1] is also on line" in p for p in problems))
+        self.assertTrue(any("item has no [tag]" in p for p in problems))
+
+    def test_heading_tag_with_colon_matches(self):
+        text = VALID_STATE.replace("- Merge #100 — unblocks deploy [U1]", "- Pick the next work? — I'd do 1 [NX]")
+        text += "\n## Decisions\n### NX: next work\nBackground.\n"
+        self.assertEqual([p for p in lint_state.lint_string(text) if "NX" in p], [])
+
 
 if __name__ == "__main__":
     unittest.main()

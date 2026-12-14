@@ -8,7 +8,8 @@ Checks:
 - Status words from the documented list
 - Status note ≤ 60 characters
 - No ## Paused or ## Punted sections
-- Every decision under For you has a ### write-up under ## Decisions
+- Every For you line ends in a [tag] no other For you line uses
+- Every For you line but a merge or an incident has a ### <tag> write-up under ## Decisions
 
 Usage: python3 -I lint_state.py <state.md> [<state.md> ...]
 Exit 1 if any problem found, 0 otherwise.
@@ -221,21 +222,35 @@ def _section(lines: list[str], name: str) -> list[tuple[int, str]]:
     return out
 
 
+MERGE_LINE = re.compile(r"^- (merge|approve(\s+and\s+merge)?)\s+(pr\s+)?#\d+", re.I)
+
+
 def _lint_decisions(lines: list[str]) -> list[str]:
-    """Every decision under For you (a line asking a question) needs a ### write-up under Decisions."""
+    """Every For you line ends in its own [tag]; every one but a merge or an incident has a write-up.
+
+    The pad keys each item by its tag (so rewording a line keeps its number) and shows the
+    matching ### entry as the item's detail.
+    """
     problems: list[str] = []
-    written = {m.group(1) for _, l in _section(lines, "Decisions") if (m := re.match(r"^###\s+\[?([^\]\s]+)\]?", l))}
+    written = {m.group(1).rstrip(":.,") for _, l in _section(lines, "Decisions") if (m := re.match(r"^###\s+\[?([^\]\s]+)\]?", l))}
+    seen: dict[str, int] = {}
     for lineno, line in _section(lines, "For you"):
         if not line.startswith("- "):
             continue
-        ask = line.split(" — ")[0]
-        if "?" not in ask:
-            continue
+        is_decision = "?" in line.split(" — ")[0]
+        kind = "decision" if is_decision else "item"
         tag = re.search(r"\[([^\]]+)\]\s*$", line)
         if not tag:
-            problems.append(f"line {lineno}: decision has no [tag] pointing to its ## Decisions write-up")
-        elif tag.group(1) not in written:
-            problems.append(f"line {lineno}: decision [{tag.group(1)}] has no '### {tag.group(1)}' write-up under ## Decisions")
+            problems.append(f"line {lineno}: {kind} has no [tag] at the end (the pad keys items by it)")
+            continue
+        t = tag.group(1).split()[0]
+        if t in seen:
+            problems.append(f"line {lineno}: [{t}] is also on line {seen[t]}; give each For you line its own tag")
+        seen.setdefault(t, lineno)
+        if MERGE_LINE.match(line) or re.match(r"^- incident:", line, re.I):
+            continue
+        if t not in written:
+            problems.append(f"line {lineno}: {kind} [{t}] has no '### {t}' write-up under ## Decisions (the pad shows it as the item's detail)")
     return problems
 
 
