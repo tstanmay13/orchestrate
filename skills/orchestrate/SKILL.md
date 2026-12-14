@@ -130,7 +130,9 @@ Required review. Some PRs can't merge until a particular person or team approves
 2. When the request has gone out, drop `(not requested yet)`.
 3. When it approves (the merge watcher sees it), remove the line and add `- Merge #N …` under For you. A review that asks for changes sends the unit back to `fix`.
 
-A PR the human may merge alone goes straight to `- Merge #N …` (or `Approve and merge`) under For you. Keep the `## Waiting on others` and `## Asked by you` headings even when empty.
+A merge line's tag names the commit the verifier checked: `[U3 @<verified tip, 7+ characters>]`. The human's tools compare it with the PR's head and offer the merge only while they match, and the merge itself is pinned to that commit. When the head moves (a nit fix, merging main), update the tag once the unit is checked again.
+
+A PR the human may merge alone goes straight to `- Merge #N …` (or `Approve and merge`) under For you, with the same `@<verified tip>` in its tag. Keep the `## Waiting on others` and `## Asked by you` headings even when empty.
 
 `<run>` is `YYYY-MM-DD-<slug>`. Inside a terminal manager that names the session (see [references/workers.md](references/workers.md), Terminal managers), use that name as the slug and record the session in `state.md` as that section says. On `resume <run>`, read `plan.md`, `state.md` and the newest reports and verifications, then go to Monitor. If `state.md` has a `**Closed:**` line, remove it: the run is open again.
 

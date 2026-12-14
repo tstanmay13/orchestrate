@@ -10,6 +10,7 @@ Checks:
 - No ## Paused or ## Punted sections
 - Every For you line ends in a [tag] no other For you line uses
 - Every For you line but a merge or an incident has a ### <tag> write-up under ## Decisions
+- A merge line's tag names the verified commit: [U3 @abc1234]
 
 Usage: python3 -I lint_state.py <state.md> [<state.md> ...]
 Exit 1 if any problem found, 0 otherwise.
@@ -247,7 +248,11 @@ def _lint_decisions(lines: list[str]) -> list[str]:
         if t in seen:
             problems.append(f"line {lineno}: [{t}] is also on line {seen[t]}; give each For you line its own tag")
         seen.setdefault(t, lineno)
-        if MERGE_LINE.match(line) or re.match(r"^- incident:", line, re.I):
+        if MERGE_LINE.match(line):
+            if not re.search(r"@[0-9a-fA-F]{7,40}\b", tag.group(1)):
+                problems.append(f"line {lineno}: merge line's tag needs the verified commit, as [{t} @<verified tip>]")
+            continue
+        if re.match(r"^- incident:", line, re.I):
             continue
         if t not in written:
             problems.append(f"line {lineno}: {kind} [{t}] has no '### {t}' write-up under ## Decisions (the pad shows it as the item's detail)")

@@ -13,7 +13,7 @@ VALID_STATE = """\
 **Rex session:** my-run (session:abc123) · lead block:def456
 
 ## For you
-- Merge #100 — unblocks deploy [U1]
+- Merge #100 — unblocks deploy [U1 @abc1234]
 
 ## Asked by you
 - Dependency check on #100 — verifier running [verifier-2]
@@ -50,7 +50,7 @@ class MissingRexSession(unittest.TestCase):
 
 class MissingSections(unittest.TestCase):
     def test_missing_for_you(self):
-        text = VALID_STATE.replace("## For you\n- Merge #100 — unblocks deploy [U1]\n\n", "")
+        text = VALID_STATE.replace("## For you\n- Merge #100 — unblocks deploy [U1 @abc1234]\n\n", "")
         problems = lint_state.lint_string(text)
         self.assertTrue(any("For you" in p for p in problems))
 
@@ -140,32 +140,38 @@ class FileInterface(unittest.TestCase):
 
 class DecisionWriteUps(unittest.TestCase):
     def test_decision_needs_write_up(self):
-        text = VALID_STATE.replace("- Merge #100 — unblocks deploy [U1]", "- Ship the new flag now? — I'd ship it [D1]")
+        text = VALID_STATE.replace("- Merge #100 — unblocks deploy [U1 @abc1234]", "- Ship the new flag now? — I'd ship it [D1]")
         self.assertTrue(any("[D1]" in p for p in lint_state.lint_string(text)))
 
     def test_decision_with_write_up_passes(self):
-        text = VALID_STATE.replace("- Merge #100 — unblocks deploy [U1]", "- Ship the new flag now? — I'd ship it [D1]")
+        text = VALID_STATE.replace("- Merge #100 — unblocks deploy [U1 @abc1234]", "- Ship the new flag now? — I'd ship it [D1]")
         text += "\n## Decisions\n### D1 Ship the new flag now?\nBackground. Options. Recommendation. Links.\n"
         self.assertEqual([p for p in lint_state.lint_string(text) if "D1" in p or "decision" in p], [])
 
     def test_untagged_decision(self):
-        text = VALID_STATE.replace("- Merge #100 — unblocks deploy [U1]", "- Ship the new flag now? — I'd ship it")
+        text = VALID_STATE.replace("- Merge #100 — unblocks deploy [U1 @abc1234]", "- Ship the new flag now? — I'd ship it")
         self.assertTrue(any("no [tag]" in p for p in lint_state.lint_string(text)))
 
     def test_do_item_needs_write_up_but_merge_does_not(self):
-        text = VALID_STATE.replace("- Merge #100 — unblocks deploy [U1]", "- Merge #100 — unblocks deploy [U1]\n- File the two tickets for their owners [D2]")
+        text = VALID_STATE.replace("- Merge #100 — unblocks deploy [U1 @abc1234]", "- Merge #100 — unblocks deploy [U1 @abc1234]\n- File the two tickets for their owners [D2]")
         problems = lint_state.lint_string(text)
         self.assertTrue(any("item [D2] has no '### D2'" in p for p in problems))
         self.assertFalse(any("[U1]" in p for p in problems))
 
+    def test_merge_line_needs_verified_commit(self):
+        text = VALID_STATE.replace("- Merge #100 — unblocks deploy [U1 @abc1234]", "- Merge #100 — unblocks deploy [U1 @abc1234]\n- Merge #101 — the docs [U2]")
+        problems = lint_state.lint_string(text)
+        self.assertTrue(any("[U2 @<verified tip>]" in p for p in problems))
+        self.assertFalse(any("U1" in p for p in problems))
+
     def test_every_line_needs_its_own_tag(self):
-        text = VALID_STATE.replace("- Merge #100 — unblocks deploy [U1]", "- Merge #100 — unblocks deploy [U1]\n- Approve and merge #101 [U1]\n- Merge #102")
+        text = VALID_STATE.replace("- Merge #100 — unblocks deploy [U1 @abc1234]", "- Merge #100 — unblocks deploy [U1 @abc1234]\n- Approve and merge #101 [U1]\n- Merge #102")
         problems = lint_state.lint_string(text)
         self.assertTrue(any("[U1] is also on line" in p for p in problems))
         self.assertTrue(any("item has no [tag]" in p for p in problems))
 
     def test_heading_tag_with_colon_matches(self):
-        text = VALID_STATE.replace("- Merge #100 — unblocks deploy [U1]", "- Pick the next work? — I'd do 1 [NX]")
+        text = VALID_STATE.replace("- Merge #100 — unblocks deploy [U1 @abc1234]", "- Pick the next work? — I'd do 1 [NX]")
         text += "\n## Decisions\n### NX: next work\nBackground.\n"
         self.assertEqual([p for p in lint_state.lint_string(text) if "NX" in p], [])
 
