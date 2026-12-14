@@ -70,7 +70,7 @@ After: `- Let people's own API clients open the private docs they can open on th
 `## For you` is the human's to-do list and the only thing tools alert on. An item belongs there only when all of these hold:
 - Only the human can do it, and can do it now: approve or merge a PR, apply or promote, dispatch a workflow, write a secret, paste a launch line, answer a decision, send a drafted message, fix an environment problem only they can fix (a credential, a login).
 - Nothing is in front of it. "Merge #B after #A" is not an item until #A has merged; until then it is a note in the unit's status.
-- It is not waiting on someone else. A teammate's review, CI, a verifier or a runner go in the unit's status (`waiting: Miroslav's review`), never here.
+- It is not waiting on someone else. A teammate's review, CI, a verifier or a runner go in the unit's status (`waiting: Alex's review`), never here.
 - One verb-first line per action: `- Approve and merge #18791 — prod alerts, must land before #18784 [U3]`. No copy of a unit row, no run-wide prose.
 
 Remove an item the moment its action is observed (merged or approved per the merge watcher, the launch line's session appears, the decision is answered), and add whatever just became actionable in the same edit. When nothing is actionable the section is empty, heading kept. A `ready` unit becomes an item only when sending it for approval is the human's next move and nothing above holds it back.
