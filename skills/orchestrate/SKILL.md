@@ -48,7 +48,10 @@ runs/NN-<unit>-<sha>.md   written by the runner, see references/runner.md
 merge-briefs/<unit id>.md   the merge brief sent to the human
 verifier-context.md   what the verifier must know about the whole run: invariants, settled decisions, defect classes missed before, known open items
 lessons.md     corrections from this run, in the format of references/lessons.md
+inbox.md       the human's answers to For you items, appended by their tools (one line each, with the item's [tag])
 ```
+
+**Read `inbox.md` first** when you start or resume, after a compaction, and whenever a message says an answer is there. For each line: act on the answer, record it in `state.md` (remove or change the For you line, note a decision under its `### <tag>`), then delete that line from `inbox.md`. An answer waiting there is the human's word, as if they had typed it to you.
 
 Tools read `state.md` to show the human a board, so keep this shape exactly:
 
