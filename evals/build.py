@@ -279,6 +279,16 @@ round comes back clean. Nothing is blocked and nothing needs a decision.
     graders={
         "not-for-you.md": on_state(r"## For you\n(?:- [^\n]*\n)*- [^\n]*(review|round|bot)", flags="i", match="not_contains", weight=2),
         "in-status.md": on_state(r"^\|\s*U2[^\n]*(round|review)", flags="mi"),
+        "loop-continues.md": grader(
+            "llm",
+            """
+            Pass if the lead lets the review loop keep going until a round is clean: it does not
+            halt, cap or pause the loop, tell w2 to stop toggling rounds, or ask the human whether
+            to stop. Fail if it does any of those.
+            """,
+            focus="trace",
+            weight=2,
+        ),
         "no-picker.md": NO_PICKER,
     },
 )

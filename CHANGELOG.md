@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.9 — 2026-12-14
+- SKILL.md is a third shorter (5,637 to about 3,750 words). The state.md format moves to `references/state-format.md`, which the lead reads before its first edit of state.md; SKILL.md keeps a summary of the rules that matter most. Human launch lines move to `workers.md`, the close scorecard to `lessons.md`.
+- An automated review loop runs until a round is clean, however many rounds; the lead never stops it or asks whether to.
+- Intake asks decisions the Escalate way (under For you in a Rex run), no longer with pickers.
+- New `evals/`: eight `claude plugin eval` cases for the rules above. On Opus, 0.2.8 scored 0.60 to 1.00 per case; 0.2.9 scores at least as well on every case.
+
 ## 0.2.8 — 2026-12-14
 - Every For you line has its own `[tag]`, and every one but a merge or an incident has a `### <tag>` write-up. `lint_state.py` checks both.
 - A merge line's tag names the commit the verifier checked: `[U3 @abc1234]`. The human's tools offer the merge only while the PR's head matches, and pin the merge to it. Lint requires the SHA, so a run with an older merge line fails lint until the line gets one.
