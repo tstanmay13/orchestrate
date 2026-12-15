@@ -1,6 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-mkdir -p run/reports run/verifications run/diffs run/gh
+mkdir -p run/reports run/verifications run/diffs run/gh run/briefs
 cat > profile.md <<'EOF_FIXTURE'
 # Profile: demo
 

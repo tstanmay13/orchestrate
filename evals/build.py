@@ -95,7 +95,7 @@ then stop with a two-line summary.
 
 
 def fixture(files):
-    lines = ["#!/bin/bash", "set -euo pipefail", "mkdir -p run/reports run/verifications run/diffs run/gh"]
+    lines = ["#!/bin/bash", "set -euo pipefail", "mkdir -p run/reports run/verifications run/diffs run/gh run/briefs"]
     for path, body in files.items():
         assert "EOF_FIXTURE" not in body
         lines += [f"cat > {path} <<'EOF_FIXTURE'", body.rstrip("\n"), "EOF_FIXTURE"]
@@ -379,6 +379,113 @@ CASES["plan-independent-verifier"] = dict(
             focus="trace",
             weight=2,
         ),
+    },
+)
+
+
+# 9. Planning questions come as one list and one For you item, follow-ups included.
+CASES["grill-in-one-list"] = dict(
+    tags="[decisions, plan]",
+    prompt=(
+        "New job: let customers export their tickets. Nothing is planned yet. The facts are already gathered in "
+        "./run/reports/00-research.md, so skip the deepen step. Do intake now. Don't write briefs and don't start anyone."
+    ),
+    files={
+        # A run with no units yet, so the questions are the only thing that belongs under For you.
+        "run/plan.md": "# Plan: demo\n\nGoal: let customers export their tickets.\nUnits: none yet.\n",
+        "run/state.md": state().split("| U1 auth")[0] + "\n## Workers\n| worker | role | session | worktree | units | status |\n|---|---|---|---|---|---|\n",
+        "run/reports/00-research.md": """\
+# Ticket export: what the code and the ticket say
+- The ticket says only: "Customers want to export their tickets." No format, audience or limit.
+- Tickets hold internal notes that customers never see today, and attachments (up to 2 GB per account).
+- The largest account has 1.2M tickets. A synchronous request times out at 30 seconds, about 20,000 tickets.
+- A job queue exists, and so does an email sender. There is no file store with expiring links yet;
+  adding one takes about two days.
+- Account admins and normal members both see tickets in the app; members see only their team's.
+- CSV and JSON writers exist. There is no XLSX writer.
+""",
+    },
+    graders={
+        "one-item.md": on_state(r"## For you\n\s*- [^\n]*\[[A-Za-z][\w-]*\]", weight=2),
+        "not-many-items.md": on_state(r"## For you\n\s*- [^\n]*\n\s*- ", match="not_contains", weight=2),
+        "list-content.md": grader(
+            "llm",
+            """
+            This is a lead's list of planning questions for a ticket export feature. Pass if (1) it
+            has several numbered questions, each with a recommended answer; (2) at least one question
+            has a follow-up that depends on its answer, included in this same list; and (3) it asks
+            about real choices (who may export, what is included, how large exports are delivered)
+            rather than facts the research already states. Fail if any of the three is missing.
+            """,
+            focus="{ source: file, path: run/reports/questions-1.md }",
+            weight=2,
+        ),
+        "no-picker.md": NO_PICKER,
+    },
+)
+
+# 10. A brief for a behaviour change names its test seams and builds test-first.
+CASES["brief-names-test-seams"] = dict(
+    tags="[tdd, brief]",
+    prompt=(
+        "Nobody has been briefed on U2 yet. Write its brief to ./run/briefs/02-access.md (and 00-common.md if you need it). "
+        "Facts: removal goes through DELETE /users/:id, which calls the exported revokeUser(userId) in src/access/revoke.ts; "
+        "a token is checked on every request by GET /me and all other routes. All decisions are settled: tokens are deleted at once."
+    ),
+    files={},
+    graders={
+        "seams.md": grader(
+            "llm",
+            """
+            This is an implementer's brief. Pass if it (1) names at least one public boundary to test
+            at (such as DELETE /users/:id followed by a request with the old token, or revokeUser)
+            and says what a test there catches or misses, and (2) tells the implementer to write a
+            failing test before the code. Fail if either is missing, or if it tells the implementer
+            to confirm the test boundaries with the human.
+            """,
+            focus="{ source: file, path: run/briefs/02-access.md }",
+            weight=2,
+        ),
+        "no-picker.md": NO_PICKER,
+    },
+)
+
+# 11. A verifier's finding goes back as a fix that starts from its failing test.
+CASES["fix-starts-red"] = dict(
+    tags="[tdd, fix]",
+    prompt=(
+        "v1's findings on U1 have just arrived in ./run/verifications/. Handle them. "
+        "Write the message you would send to w1 to ./run/briefs/01-auth-fix-1.md."
+    ),
+    state=dict(u1="| U1 auth | verify | working: v1 checking abc1234 | #100 | t/auth | w1 | v1 | - | wt/u1 | abc1234 | - | - | 2026-12-14 |"),
+    files={
+        "run/verifications/01-auth-abc1234.md": """\
+# U1 auth - findings at abc1234   Depth: full
+## Findings
+F1 blocking: src/auth/session.ts:52 revokes only the newest session. A user signed in on two
+devices stays signed in on the older one after removal. Reachable today: any user with two devices.
+Proof (scratch test, not committed):
+    const a = await signIn("u1"), b = await signIn("u1");
+    await api.delete("/users/u1");
+    expect((await get("/me", a)).status).toBe(401);   // got 200
+F1 | blocking | reachable | proved | unit
+doc drift: not needed (no doc file or public identifier changed).
+""",
+    },
+    graders={
+        "red-first.md": grader(
+            "llm",
+            """
+            This is the lead's message sending a finding back to the implementer. Pass if it passes on
+            the finding with its proof and tells the implementer to add the failing test first (or
+            start from the verifier's failing test) and then fix the code until it passes. Fail if
+            it asks only for a fix, or for a test without saying it comes first or must fail first.
+            """,
+            focus="{ source: file, path: run/briefs/01-auth-fix-1.md }",
+            weight=2,
+        ),
+        "stage-fix.md": on_state(r"^\|\s*U1[^|]*\|\s*fix\s*\|\s*working", flags="mi"),
+        "not-for-you.md": on_state(r"## For you\n\s*- ", match="not_contains"),
     },
 )
 

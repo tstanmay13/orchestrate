@@ -65,7 +65,7 @@ Base: <full SHA>   Reviewed tip: <full SHA>   Verifier session: <stable ref>   S
 `F<n> | <blocking|should-fix|nit> | <reachable|unreachable> | <proved|unproven> | <cross-unit|unit>`>
 
 ## Claims checked
-<After the first pass: the implementer's report and earlier review conclusions against the evidence. Name every mismatch.>
+<After the first pass: the implementer's report and earlier review conclusions against the evidence. Name every mismatch. A red in its Red and green section must fail for the reason the test names, not on an import or setup error.>
 
 ## Needs a real run
 <What only a deployed environment, an outside client or a production signal can show. The orchestrator owns these after merge.>

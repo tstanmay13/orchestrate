@@ -13,6 +13,9 @@ Branch: <branch>   Tip: <full SHA, pushed? yes/no>   PR: <url or none>
 ## Verified
 <Each check: the exact command, where it ran, and the result with counts, e.g. "uv run pytest packages/x: 214 passed". Paste the CI run URL at this tip if CI ran.>
 
+## Red and green
+<For each behaviour added or fixed: the test, the seam it sits at, the line of its failure before the code, and its pass after. A red you could not run is listed as "red not observed" with the reason. "No behaviour change" if none.>
+
 ## Not verified
 <What you could not check, and why.>
 

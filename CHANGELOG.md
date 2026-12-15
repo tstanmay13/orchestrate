@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.10 — 2026-12-15
+- Intake grills the human once. The lead walks the whole design tree, then posts every open decision as one list, each with a recommendation and its follow-ups, under a single For you item tagged `[G<n>]`. The human answers it in one go. See `references/grilling.md`; it uses the `mattpocock-skills:grilling` skill when installed.
+- Units that change behaviour are built test-first. The brief names the test seams, the report shows each test failing and then passing, and the verifier checks that the failure was for the right reason. Docs, config, generated files and research are exempt. Uses `mattpocock-skills:tdd` when installed.
+- A fix to behaviour starts with the finding's failing test.
+- Three new eval cases. On Opus with five runs each, all eleven cases score 0.87 or higher and eight score 1.00. `plan-independent-verifier` scored 0.87: one run was marked down for a plan that was correct.
+- Known: on a job described as small, one of five runs asked nine planning questions.
+
 ## 0.2.9 — 2026-12-14
 - SKILL.md is a third shorter (5,637 to about 3,750 words). The state.md format moves to `references/state-format.md`, which the lead reads before its first edit of state.md; SKILL.md keeps a summary of the rules that matter most. Human launch lines move to `workers.md`, the close scorecard to `lessons.md`.
 - An automated review loop runs until a round is clean, however many rounds; the lead never stops it or asks whether to.

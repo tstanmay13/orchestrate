@@ -80,7 +80,7 @@ Run steps 1 and 2 of [../deepen/SKILL.md](../deepen/SKILL.md) and write its four
 
 Record the budget in `plan.md`: any deadline the human gave, whether to finish fast or be thorough, and the effort the profile names. When the human gave none, say what you assumed.
 
-List every decision that is the human's: product or architecture choices, scope cuts, and anything irreversible beyond the standing permissions. Check each premise at its source and in every consumer of that fact, not the first one found; name any you could not check as open. Ask them all at once, recommendation first, the way Escalate says. Done when no unit you are about to build depends on an open decision.
+Grill the human on every open decision, as [references/grilling.md](references/grilling.md) says: walk the whole design tree first, then ask it all in one list, follow-ups included, as one For you item. Done when no unit you are about to build depends on an open decision.
 
 ### Plan
 
@@ -94,7 +94,7 @@ For each pair of units where one consumes what the other produces, `plan.md` nam
 
 A runner ([references/runner.md](references/runner.md)) runs the real thing, black box, at checkpoints where something becomes runnable end to end, not per PR. Plan one only when you can name a bug it would catch that the tests and the verifier would miss; write its journeys in `plan.md` from the acceptance criteria (actor, starting state, steps, what the person sees) and where it runs.
 
-Done when every outcome maps to a unit, and every unit has an implementer, a verifier, a depth, a runner checkpoint or the reason it has none, a branch, a wave with its start condition, and acceptance criteria a command or URL can check. Write `plan.md`, `state.md` and `verifier-context.md`.
+Done when every outcome maps to a unit, and every unit has an implementer, a verifier, a depth, a runner checkpoint or the reason it has none, a branch, a wave with its start condition, acceptance criteria a command or URL can check, and, when it changes behaviour, the test seams its brief will name. Write `plan.md`, `state.md` and `verifier-context.md`.
 
 ### Brief and dispatch
 
@@ -139,7 +139,7 @@ Green CI or the implementer's own review never replaces the verifier, and a test
 
 ### Route fixes
 
-A defect belongs to the unit that caused it. Send the verifier's findings, each with its proof, to that unit's implementer, who owns the fix and its regression test; the verifier never patches the branch. Batch the verifier's and any automated review's findings on the same unit into one fix push, because every push can dismiss approvals and restart paid reviews. Then the verifier rechecks what changed, or redoes the full pass if the approach or the acceptance evidence changed. A unit that found a cross-unit defect adds only a regression test. A problem outside the job becomes a non-blocking ticket draft. If a unit fails the same way twice, stop it and escalate.
+A defect belongs to the unit that caused it. Send the verifier's findings, each with its proof, to that unit's implementer, who owns the fix; the verifier never patches the branch. A behaviour fix starts red: the finding's failing test goes in first, then the code that turns it green. Batch the verifier's and any automated review's findings on the same unit into one fix push, because every push can dismiss approvals and restart paid reviews. Then the verifier rechecks what changed, or redoes the full pass if the approach or the acceptance evidence changed. A unit that found a cross-unit defect adds only a regression test. A problem outside the job becomes a non-blocking ticket draft. If a unit fails the same way twice, stop it and escalate.
 
 ### Hand over for merge
 
@@ -177,6 +177,7 @@ Then add `**Closed:** YYYY-MM-DD` on the line after `# State` in `state.md`, sto
 
 ## Reference
 
+- [references/grilling.md](references/grilling.md): settling the plan's decisions with the human in one list
 - [references/brief-template.md](references/brief-template.md): the brief format
 - [references/report-contract.md](references/report-contract.md): what every worker report contains
 - [references/verifier.md](references/verifier.md): the independent verifier's brief and report

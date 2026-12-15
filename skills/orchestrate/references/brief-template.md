@@ -43,7 +43,13 @@ You own this branch. No other session works on it.
 <Usually in 00-common.md. The shared machine and services you must not touch: never stop, flush or reconfigure a shared datastore or container; run your own on a non-default port and name the env var that points tests at it. Never write to the human's real config: every run of the product's CLI or tools uses a temp HOME and config dir. Which suites may run locally (one heavy job at a time) and which are left to CI. Stop every background process you start before you report. Report anything in the environment that is broken or missing under Environment problems, rather than working around it silently.>
 
 ## Sources and threats
-<The raw material to start from (source files, specs, real data), with paths. The risks a practitioner would test, each as a test that must go red without the change.>
+<The raw material to start from (source files, specs, real data), with paths. The risks a practitioner would test.>
+
+## Test seams
+<For a unit that changes behaviour. Each public boundary to test at (an API route, a CLI command, an exported function, a rendered screen), one line each on what a test there catches and what it misses. Which of the threats above each one covers.>
+Build test-first with the `tdd` skill (`mattpocock-skills:tdd`) when it is installed. Its "confirm the seams with the user" is already done: these are the agreed seams. If one is wrong or missing, tell the orchestrator, not the human. Without the skill: one failing test at a seam, only enough code to pass it, then the next; expected values come from the spec or a worked example, never from the code under test; mock only what you don't own.
+Add a test only for a bug a caller that exists today could hit. Never push a red commit: red and green go up together, with both outputs in the report.
+<Or "None: no behaviour change" for docs, config, generated files and research. Where the profile bars running a suite locally, write the test first all the same, and say in the report that its red was not observed and where CI shows it green.>
 
 ## Docs in the same change
 Every identifier, user-visible string, error code, field, command, URL or behaviour the change adds, renames or removes is updated wherever the profile's doc roots mention it, in this PR. What you can't fix goes under "Docs not updated" in the PR body with file:line. PR body claims are held to the same standard: no "every" or "always" the code doesn't enforce.
