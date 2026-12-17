@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.11 — 2026-12-17
+- README rewritten: one install section, an example run, and how the pad in rex-config reads a run.
+- The version is the same in every manifest again. The Codex and portable manifests and SKILL.md had stayed at 0.2.6. No change to how the skill works.
+
 ## 0.2.10 — 2026-12-15
 - Intake grills the human once. The lead walks the whole design tree, then posts every open decision as one list, each with a recommendation and its follow-ups, under a single For you item tagged `[G<n>]`. The human answers it in one go. See `references/grilling.md`; it uses the `mattpocock-skills:grilling` skill when installed.
 - Units that change behaviour are built test-first. The brief names the test seams, the report shows each test failing and then passing, and the verifier checks that the failure was for the right reason. Docs, config, generated files and research are exempt. Uses `mattpocock-skills:tdd` when installed.

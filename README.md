@@ -1,57 +1,75 @@
 # orchestrate
 
-A Claude Code and Codex skill for running a multi-session job as its orchestrator. One session plans the job and briefs an implementer for each unit. A separate verifier reviews the completed work from the original goal and raw evidence. The orchestrator checks the reports, sends findings back to the implementing owner, and hands over only work verified at its final SHA. The orchestrator briefs and checks the work; it writes code itself only for a small unit that is cheaper to do than to brief, and that unit goes to the verifier like any other.
+A skill for Claude Code and Codex that runs a big job across several agent sessions. One session, the lead, plans the job and briefs a worker for each part. A separate verifier checks each finished part from the original goal. You make the decisions and merge.
 
-```
-/plugin marketplace add tstanmay13/claude-skills
-/plugin install orchestrate@tstanmay13-skills
+## Install
+
+In a shell, for Claude Code:
+
+```sh
+claude plugin marketplace add tstanmay13/claude-skills
+claude plugin install orchestrate@tstanmay13-skills
 ```
 
-Then:
+For Codex:
+
+```sh
+codex plugin marketplace add tstanmay13/claude-skills
+codex plugin add orchestrate@tstanmay13-skills
+```
+
+Restart the agent after installing or updating. In Codex, write `$orchestrate` where this page says `/orchestrate`.
+
+## Use
 
 ```
 /orchestrate fix the follow-ups in TICKET-123, split into PRs
+/orchestrate mini add an export button to the reports page
 /orchestrate resume 2026-10-04-ticket-123
-/orchestrate mini add queue operator tools   # same workflow in one session, with subagents
 ```
 
-`/deepen` is also available on its own. It turns any request into its deeper version before doing it: what a top practitioner would add, the rawest sources, their methods and tools, and the outside evidence that the result is right. `/orchestrate` runs it during intake by default, and skips it only for a small job.
+`mini` runs the same workflow in one session, with subagents as workers. Use it for one to three small units.
+
+## What a run looks like
+
+1. **Questions first.** The lead reads the code and the ticket, then asks every open decision as one list, each with its recommendation. You answer once: "yes to all, except Q3: keep the old name".
+2. **Plan and briefs.** It splits the job into units, usually one PR each. Every unit gets a brief with the goal, its own worktree and branch, and acceptance criteria a command can check.
+3. **Build.** Workers run in parallel. Units that change behaviour start with a failing test.
+4. **Verify.** A separate verifier reads the goal and the final diff before it sees the worker's report, then checks the report's claims. Findings go back to the worker who owns the unit.
+5. **Merge.** When the checked commit is the PR's latest and CI is green, the lead sends you a short merge brief. You merge.
+
+## Where things live
+
+Each run has a folder, `~/.config/agent-orchestrate/runs/<run>/` (or under `ORCHESTRATE_HOME`), outside every worktree. Every session can read it, and it survives compaction.
+
+| File | Holds |
+| --- | --- |
+| `plan.md` | The goal, the units and the decisions made |
+| `state.md` | Where every unit stands, and what the lead needs from you |
+| `briefs/`, `reports/`, `verifications/` | What each worker was asked, what it says it did, and what the verifier found |
+| `lessons.md` | What went wrong, so the next run avoids it |
+
+**Seeing many runs at once.** `state.md` has a fixed format, so a script can read it. [rex-config](https://github.com/tstanmay13/rex-config) does that in the Rex terminal: it builds one pad from every run's `state.md` and from GitHub, showing only what needs you. orchestrate works without it.
+
+**Your project's rules** go in a profile, `~/.config/agent-orchestrate/profiles/<name>.md`: what workers may do without asking, what always needs you, and what "ready" means. Keep it private if it names internal systems. Without one, the lead asks you a few questions first. Start from the [profile template](skills/orchestrate/references/profile-template.md).
+
+## Also included: /deepen
+
+`/deepen` turns a request into its deeper version before doing it: what an expert would add, the best sources, and the evidence that the result is right. `/orchestrate` runs it while planning, except for small jobs.
 
 ```
 /deepen suggest how we should rate limit the public API
 /deepen --rewrite-only write the migration plan
 ```
 
-## How it works
+## Requirements and limits
 
-- **Run directory.** Each job gets `~/.config/agent-orchestrate/runs/<run>/` (or `ORCHESTRATE_HOME`), with `plan.md`, `state.md`, `briefs/`, `reports/` and `lessons.md`. It sits outside every worktree, so every session can read it, and it survives compaction.
-- **Briefs, not steps.** Each unit gets one brief: goal, exact worktree and branch, context with evidence, acceptance criteria a command can check, and the permissions the worker has without asking.
-- **Implementers and verifier.** Each unit has one implementing owner in its worktree and a separate verifier. Existing interactive or background sessions can fill those roles when their ownership is clear. The verifier first reads the goal, sources and final diff without the implementer's report, then checks the report's claims. Fixes return to the implementing owner.
-- **Reports are claims.** The orchestrator re-checks every report itself: CI at the reported SHA, acceptance commands, the diff.
-- **Profiles.** Project rules live in `~/.config/agent-orchestrate/profiles/<name>.md`: what workers may do, what always needs asking, what "ready" means. Keep profiles private if they name internal systems. See `skills/orchestrate/references/profile-template.md`.
+It needs a local Claude Code or Codex with subagents or a CLI that can start sessions. Plain chat can help plan but can't run workers. Runs and profiles under the older `~/.claude/orchestrate` still work.
 
-The lessons in `references/lessons.md` come from real runs of a 15-PR stack: things that went wrong, each paired with the practice that prevents it.
+## Developing
+
+Change the skill here, never in an installed plugin's cache. `evals/` holds the cases that check its rules, and [CHANGELOG.md](CHANGELOG.md) lists each release. `plugin.json`, `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json` share one version. Releases follow the [catalog guide](https://github.com/tstanmay13/claude-skills/blob/main/PUBLISHING.md).
 
 ## License
 
 MIT
-
-## Claude Code and Codex
-
-The same skill files support both agents. Install from the combined catalog:
-
-```sh
-claude plugin marketplace add tstanmay13/claude-skills
-claude plugin install orchestrate@tstanmay13-skills
-codex plugin marketplace add tstanmay13/claude-skills
-codex plugin add orchestrate@tstanmay13-skills
-```
-
-Invoke `/orchestrate` in Claude Code or `$orchestrate` in Codex. Restart the agent after installation or updates. The repository name `claude-skills` is retained for existing installs; its catalog now serves both agents.
-
-`plugin.json` is the portable package manifest; `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json` provide runtime compatibility. All three share one version and one `skills/` directory. Source changes belong here, never in an installed plugin cache. Directory publication is separate from GitHub distribution; see the [catalog release guide](https://github.com/tstanmay13/claude-skills/blob/main/PUBLISHING.md).
-
-
-## Runtime support
-
-Claude Code and Codex share the same plan, brief, and report contracts. Worker dispatch uses each runtime’s available agent tools, with local CLI processes as a fallback. No worker capability is bundled with this skills-only plugin. Existing runs and profiles under `~/.claude/orchestrate` remain readable; new runs use the shared state root. Plain Chat can help plan but cannot run local workers.
