@@ -34,7 +34,7 @@ Restart the agent after installing or updating. In Codex, write `$orchestrate` w
 
 1. **Questions first.** The lead reads the code and the ticket, then asks every open decision as one list, each with its recommendation. You answer once: "yes to all, except Q3: keep the old name".
 2. **Plan and briefs.** It splits the job into units, usually one PR each. Every unit gets a brief with the goal, its own worktree and branch, and acceptance criteria a command can check.
-3. **Build.** Workers run in parallel. Units that change behaviour start with a failing test.
+3. **Build.** Workers run in parallel. Units that change behaviour start with a failing test, and the verifier proves each new test fails on the old code.
 4. **Verify.** A separate verifier reads the goal and the final diff before it sees the worker's report, then checks the report's claims. Findings go back to the worker who owns the unit.
 5. **Merge.** When the checked commit is the PR's latest and CI is green, the lead sends you a short merge brief. You merge.
 

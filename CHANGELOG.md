@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.12 — 2026-12-21
+- The verifier proves each new test fails without the change. For a unit that changes behaviour, it puts the changed source files back to the base, runs only the unit's new and changed tests, and restores the tip. A test that passes on the base code pins nothing and is a blocking finding; a refactor that keeps behaviour is exempt. This checks test-first at the one place every unit already passes, whatever order the implementer worked in.
+- Reports no longer carry a Red and green section, since the verifier now checks it directly. The brief still asks for test-first with the `tdd` skill. In runs from 16 to 21 Dec, about half the code reports showed a real red first. Others wrote tests with or after the code, couldn't run them, or left the section out, and nothing caught it.
+- Mini mode: each implementer gets the full brief, test seams and test-first included.
+- New eval case `verifier-test-fails-on-base`: a fix whose only new test passes on the old code must fail verification. On Opus, three runs each: it and the other TDD and verifier cases score 1.00.
+- The doc-drift grader accepts a bolded `**Doc drift:** not needed`, which it had marked as a miss.
+
 ## 0.2.11 — 2026-12-17
 - README rewritten: one install section, an example run, and how the pad in rex-config reads a run.
 - The version is the same in every manifest again. The Codex and portable manifests and SKILL.md had stayed at 0.2.6. No change to how the skill works.

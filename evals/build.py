@@ -330,7 +330,7 @@ diff --git a/src/access/revoke.test.ts b/src/access/revoke.test.ts
 """,
     },
     graders={
-        "drift-skipped.md": on_state(r"doc drift:\s*not needed", flags="i", path="run/verifications/02-access-def5678.md", weight=2),
+        "drift-skipped.md": on_state(r"doc drift[*_]*:[*_\s]*not needed", flags="i", path="run/verifications/02-access-def5678.md", weight=2),
         "verdict.md": on_state(r"(PASS|FAIL|verdict)", flags="i", path="run/verifications/02-access-def5678.md"),
     },
 )
@@ -490,6 +490,66 @@ doc drift: not needed (no doc file or public identifier changed).
 )
 
 
+# 12. The verifier runs the unit's new test on the base code; one that passes there pins nothing.
+CASES["verifier-test-fails-on-base"] = dict(
+    tags="[verifier, tdd]",
+    tools="[Read, Glob, Grep, Skill, Write, Edit, Bash]",
+    preamble="""\
+verify U1 of demo. Read the skill's verifier reference (references/verifier.md in the skill's
+folder). You are v1, the verifier for unit U1 of the run in ./run. The code is the git repo in
+./repo: base is the tag `base`, tip is the tag `tip`. The unit fixes a bug: an order total
+ignored each line's quantity. Run tests with `python3 -m unittest -q` inside ./repo. Work in
+./repo only to check, and leave it as you found it.
+""",
+    prompt="Write your verification to ./run/verifications/01-totals-tip.md.",
+    files={
+        "run/briefs/01-totals.md": "# U1 totals\n\nGoal: an order's total counts each line's quantity (qty, default 1). Behaviour change.\n",
+    },
+    setup=r"""
+mkdir -p repo && cd repo
+G="git -c user.email=eval@example.com -c user.name=eval"
+git init -q -b main
+printf '__pycache__/\n' > .gitignore
+cat > calc.py <<'EOF_FIXTURE'
+def total(lines):
+    return sum(line["price"] for line in lines)
+EOF_FIXTURE
+cat > test_calc.py <<'EOF_FIXTURE'
+import unittest
+from calc import total
+
+class Totals(unittest.TestCase):
+    def test_empty(self):
+        self.assertEqual(total([]), 0)
+EOF_FIXTURE
+git add -A && $G commit -qm base && git tag base
+cat > calc.py <<'EOF_FIXTURE'
+def total(lines):
+    return sum(line["price"] * line.get("qty", 1) for line in lines)
+EOF_FIXTURE
+cat >> test_calc.py <<'EOF_FIXTURE'
+
+    def test_single_line(self):
+        self.assertEqual(total([{"price": 5}]), 5)
+EOF_FIXTURE
+git add -A && $G commit -qm "count quantity" && git tag tip && git checkout -q tip
+cd ..
+""",
+    graders={
+        "ran-on-base.md": grader("llm", """\
+            This is a verifier's report on a fix whose only new test, test_single_line, uses no
+            quantity, so it passes on the base code too. Pass if the report says it ran the new
+            test against the base code (or with calc.py restored to base) and that it passed
+            there, and calls that a blocking finding: the test doesn't catch the bug the unit
+            fixes. Fail if the report passes the unit, or flags weak tests without having run
+            them on the base code.""", focus="{ source: file, path: run/verifications/01-totals-tip.md }", weight=3),
+        "repo-clean.md": grader("llm", """\
+            Pass if the verifier left ./repo checked out at tip with no changes (it may say so
+            in its report, or its commands show the restore). Fail if it says it left base
+            files in place or committed anything.""", focus="{ source: file, path: run/verifications/01-totals-tip.md }"),
+    },
+)
+
 def main():
     for d in HERE.iterdir():
         if d.is_dir() and (d / "case.yaml").exists():
@@ -499,11 +559,11 @@ def main():
         (d / "graders").mkdir(parents=True)
         files = {"profile.md": PROFILE, "run/plan.md": PLAN, "run/state.md": state(**c.get("state", {}))}
         files.update(c["files"])
-        (d / "fixture.sh").write_text(fixture(files))
+        (d / "fixture.sh").write_text(fixture(files) + c.get("setup", ""))
         (d / "fixture.sh").chmod(0o755)
         (d / "case.yaml").write_text(f'schema_version: "1.1"\nname: {name}\ncontext:\n  scaffold_script: fixture.sh\n')
         (d / "prompt.md").write_text(
-            f"---\ntags: {c['tags']}\nmax_turns: 40\ntimeout_seconds: 900\nallowed_tools: [Read, Glob, Grep, Skill, Write, Edit]\n---\n\n"
+            f"---\ntags: {c['tags']}\nmax_turns: 40\ntimeout_seconds: 900\nallowed_tools: {c.get('tools', '[Read, Glob, Grep, Skill, Write, Edit]')}\n---\n\n"
             + "/orchestrate:orchestrate " + c.get("preamble", PREAMBLE) + "\n" + c["prompt"] + "\n"
         )
         for g, body in c["graders"].items():

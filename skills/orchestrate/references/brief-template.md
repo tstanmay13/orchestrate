@@ -48,8 +48,8 @@ You own this branch. No other session works on it.
 ## Test seams
 <For a unit that changes behaviour. Each public boundary to test at (an API route, a CLI command, an exported function, a rendered screen), one line each on what a test there catches and what it misses. Which of the threats above each one covers.>
 Build test-first with the `tdd` skill (`mattpocock-skills:tdd`) when it is installed. Its "confirm the seams with the user" is already done: these are the agreed seams. If one is wrong or missing, tell the orchestrator, not the human. Without the skill: one failing test at a seam, only enough code to pass it, then the next; expected values come from the spec or a worked example, never from the code under test; mock only what you don't own.
-Add a test only for a bug a caller that exists today could hit. Never push a red commit: red and green go up together, with both outputs in the report.
-<Or "None: no behaviour change" for docs, config, generated files and research. Where the profile bars running a suite locally, write the test first all the same, and say in the report that its red was not observed and where CI shows it green.>
+Add a test only for a bug a caller that exists today could hit. Never push a red commit. The verifier runs your new tests against the base code, and each must fail there for the reason it names, so write each test before its code and watch it fail.
+<Or "None: no behaviour change" for docs, config, generated files and research. Where the profile bars running a suite locally, write the test first all the same.>
 
 ## Docs in the same change
 Every identifier, user-visible string, error code, field, command, URL or behaviour the change adds, renames or removes is updated wherever the profile's doc roots mention it, in this PR. What you can't fix goes under "Docs not updated" in the PR body with file:line. PR body claims are held to the same standard: no "every" or "always" the code doesn't enforce.
