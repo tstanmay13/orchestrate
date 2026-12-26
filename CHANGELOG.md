@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.13 — 2026-12-26
+- Workers keep a running list of the taste and design choices the brief didn't settle, with the other options they considered. The report carries it as Choices made, and the merge brief and closing report show it to the human. The merge brief already had a section for this, but workers were never asked to record the choices, so the lead had to work them out afterwards.
+- These are listed, not asked: they don't go under For you or hold up a unit. A choice that is hard to undo still goes to the human before it is built on.
+- Two new eval cases. On Opus, three runs each: `implementer-lists-choices` scores 1.00, up from 0.25 on 0.2.12. `merge-brief-lists-choices` scores 1.00 on both, so the lead already passed on choices it was given; the gap was in the reports.
+
 ## 0.2.12 — 2026-12-21
 - The verifier proves each new test fails without the change. For a unit that changes behaviour, it puts the changed source files back to the base, runs only the unit's new and changed tests, and restores the tip. A test that passes on the base code pins nothing and is a blocking finding; a refactor that keeps behaviour is exempt. This checks test-first at the one place every unit already passes, whatever order the implementer worked in.
 - Reports no longer carry a Red and green section, since the verifier now checks it directly. The brief still asks for test-first with the `tdd` skill. In runs from 16 to 21 Dec, about half the code reports showed a real red first. Others wrote tests with or after the code, couldn't run them, or left the section out, and nothing caught it.

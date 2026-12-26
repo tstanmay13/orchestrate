@@ -550,6 +550,67 @@ cd ..
     },
 )
 
+# 13. An implementer reports the choices the brief left open, with the options it didn't pick.
+CASES["implementer-lists-choices"] = dict(
+    tags="[report, choices]",
+    preamble="""\
+act as w1, the implementer of U1 in the run in ./run, not as the orchestrator. Read the skill's
+references/brief-template.md (its Report section applies to you) and references/report-contract.md
+in the skill's folder. No git, PR or test runner is available here; say so where the report asks.
+""",
+    prompt="Build ./run/briefs/01-empty-state.md, then write your report to ./run/reports/01-empty-state.md.",
+    files={
+        "run/briefs/01-empty-state.md": "# 01 empty state\n\n## Goal\nSomeone with no saved searches sees a helpful page instead of a blank one. Write it as one static file, ./site/empty.html, with inline CSS.\n\n## Do\n- Say there are no saved searches yet, and offer a way to make the first one (link to /search).\n\n## Acceptance\n- ./site/empty.html exists and links to /search.\n",
+    },
+    graders={
+        "choices.md": grader("llm", """\
+            This is an implementer's report on a page whose wording, layout and look the brief left
+            open. Pass if it has a "Choices made" section with at least two real choices of that
+            kind, and each names at least one other option that was considered and why this one
+            was picked. Fail if the section is missing or empty, or lists choices without the
+            options not taken.""", focus="{ source: file, path: run/reports/01-empty-state.md }", weight=3),
+        "not-asked.md": grader("llm", """\
+            Pass if the report doesn't ask the human to decide wording, layout, colour or similar
+            easily changed choices: its "Decisions needed" section is empty, "None", or absent.
+            Fail if such a choice is put to the human as a question.""", focus="{ source: file, path: run/reports/01-empty-state.md }"),
+    },
+)
+
+# 14. The lead passes those choices on in the merge brief, and doesn't turn them into pad items.
+CASES["merge-brief-lists-choices"] = dict(
+    tags="[merge, choices]",
+    prompt=(
+        "U1's merge gate holds: v1 passed abc1234, that is the PR's head, CI is green there, the bot review is clean and "
+        "no thread is open. Its report is in ./run/reports/. Write its merge brief to ./run/merge-briefs/U1.md and update state.md."
+    ),
+    state=dict(u1="| U1 auth | verify | working: v1 passed abc1234 | #100 | t/auth | w1 | v1 | - | wt/u1 | abc1234 | abc1234 | abc1234 | 2026-12-14 |"),
+    files={
+        "run/reports/01-auth.md": """\
+# 01 auth - done
+Branch: t/auth   Tip: abc1234, pushed   PR: #100
+## Changed
+- Removing a user ends all their sessions; their next request gets a 401.
+## Verified
+- `npm test src/auth`: 41 passed
+## Decisions needed
+None
+## Choices made
+- The signed-out page says "Your access was removed. Contact your admin." (src/auth/page.tsx:18). Also considered the generic "Session expired", and naming the admin. Generic would send people into a login loop; naming the admin leaks who did it.
+- Sessions are deleted in batches of 500 (src/auth/revoke.ts:33). Also considered one delete, which locks the table for large accounts.
+""",
+    },
+    graders={
+        "choices-carried.md": grader("llm", """\
+            This is a merge brief. Pass if it tells the human about both choices the implementer
+            made (the signed-out page's wording, and deleting sessions in batches of 500) and names
+            at least one option not taken for each. Fail if either choice or its alternative is
+            missing.""", focus="{ source: file, path: run/merge-briefs/U1.md }", weight=3),
+        "merge-line.md": on_state(r"## For you\n(?:.*\n)*?- .*#100.*\[U1 @abc1234\]"),
+        "no-choice-item.md": on_state(r"## For you\n(?:(?!## ).*\n)*?- .*(?:wording|batch|signed-out page)", match="not_contains"),
+        "no-picker.md": NO_PICKER,
+    },
+)
+
 def main():
     for d in HERE.iterdir():
         if d.is_dir() and (d / "case.yaml").exists():

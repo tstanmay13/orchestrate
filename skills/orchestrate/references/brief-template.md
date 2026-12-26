@@ -62,6 +62,7 @@ Depth: <full | light, per references/verifier.md>
 <What the verifier must challenge from the goal, raw sources and final diff. The orchestrator arranges it after you report done. Name any outside evidence needed: a real run, an outside client, a production signal against a baseline.>
 
 ## Report
+While you build, keep a running list of the taste and design choices you make that this brief doesn't settle, and the other options you considered for each. Write each one down when you make it, not from memory at the end; it becomes "Choices made" in your report. Don't stop to ask about them, unless one would be hard to undo: that is a decision for the human.
 Write reports/<NN>-<unit>.md in the run directory following references/report-contract.md, then message the orchestrator with the path and a two-line summary. Report when done, when blocked, or when you need a decision, not for progress.
 Never ask the human in your own terminal: nobody watches it. Put blockers and decisions in your report and message, then keep working on everything else, including while CI runs.
 ```

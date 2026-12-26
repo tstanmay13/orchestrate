@@ -5,7 +5,7 @@ disable-model-invocation: true
 argument-hint: "<goal, ticket, 'mini <goal>' or 'resume <run>'>"
 license: MIT
 metadata:
-  version: 0.2.12
+  version: 0.2.13
 ---
 
 # orchestrate
@@ -129,7 +129,7 @@ Keep `verifier-context.md` current: when a lesson lands or a decision settles a 
 What you check yourself is what the verifier can't: things that change after its pass, and things only the human may decide.
 - Read every finding a worker declined. One that questions the approach (what the tests run against, whether a design should exist, a shared seam) goes to the human, even when the report files it as minor.
 - When the implementer and verifier disagree, settle it from the code or a test, not by picking a side.
-- Read the report's Decisions needed, Drafts, Found elsewhere and Environment problems, and route them.
+- Read the report's Decisions needed, Choices made, Drafts, Found elsewhere and Environment problems, and route them. Choices made go into the merge brief, not under For you, so the human sees what was picked without being asked; raise one as a decision only when it contradicts something they said or is hard to undo.
 
 Two gates:
 - Ready gate: the verifier passed the PR head, the runner passed it when the plan gave this unit its own run, the profile's review steps are done, and every blocking finding is fixed or answered. Nits are fixed in one push at the end, or listed in the merge brief with a reason. A checkpoint run, once its units are ready (or merged, when it runs on dev), gates the next checkpoint: the next wave, the deploy or the release. Draft status is part of neither gate.
@@ -167,7 +167,7 @@ Put each one under `## For you` with its `### <tag>` write-up under `## Decision
 
 ### Close
 
-When every outcome is met, or blocked only on the human, write the closing report: what changed (with links), what was verified and how, what is still open, and what the human needs to do.
+When every outcome is met, or blocked only on the human, write the closing report: what changed (with links), the choices made that the human didn't ask for, with the other options, what was verified and how, what is still open, and what the human needs to do.
 
 Lessons are promoted as they are written, not here: a generic one becomes a proposed edit to this skill's `references/lessons.md`, a project one to the profile's Lessons, each with its trigger and when it applies, in the format in [references/lessons.md](references/lessons.md). `scripts/lessons-open.sh <state-root>/runs/<run>/lessons.md` lists what is still open; report each to the human. A mistake that repeats one already addressed gets a new lesson naming the old one and why the rule didn't reach the agent.
 

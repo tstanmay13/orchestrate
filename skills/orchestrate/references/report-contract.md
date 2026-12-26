@@ -1,6 +1,6 @@
 # Report contract
 
-Every worker report is a file at `reports/<NN>-<unit>.md` in the run directory. The verifier checks its claims; the orchestrator reads its Decisions needed, Drafts, Found elsewhere and Environment problems.
+Every worker report is a file at `reports/<NN>-<unit>.md` in the run directory. The verifier checks its claims; the orchestrator reads its Decisions needed, Choices made, Drafts, Found elsewhere and Environment problems.
 
 ```markdown
 # <NN> <unit> — <done | blocked | needs-decision>
@@ -25,6 +25,9 @@ Branch: <branch>   Tip: <full SHA, pushed? yes/no>   PR: <url or none>
 ## Decisions needed
 <Each as a question with options and your recommendation, framed as references/state-format.md, Framing a decision, says: impact on the people who use the product first, then production, then the technical detail. A blocker states what users face while it stays blocked. Empty if none.>
 
+## Choices made
+<Each taste or design choice the brief didn't settle: wording, layout, naming, defaults, limits, the shape of an API or a file, what happens in an edge case. One entry each: what you chose and where (file:line), the other options you considered, and why this one. Put what a user sees first. Only choices the human could reasonably want to go the other way; leave out anything the repo's conventions already decide. "None" if none.>
+
 ## Drafts for the human
 <Comments meant for a tracker or a review thread, ready to paste, each labelled with where it goes, in the voice the profile names. Do not post these yourself unless the profile allows it.>
 
@@ -46,5 +49,6 @@ The rules, and why:
 - A claim about anything a person sees (output, an error, ordering, a retry) comes from a run of the real binary or service. A pass on a fake or harness is labelled as one.
 - Write findings to disk before acting on them; compaction loses what is held only in context.
 - A review finding you decline goes under "Decisions needed" when it questions the approach itself: what the tests run against, whether a design should exist, or a shared seam. Only nitpicks go in "Brief overrides". The human decides approach-level findings, not the worker.
+- "Choices made" is already built and needs no answer; "Decisions needed" waits for one. A choice that is hard to undo (stored data, a public contract, anything irreversible) goes under "Decisions needed" before you build on it.
 - An environment problem you worked around still goes in the report. A silent fallback hides the problem from everyone after you.
 - Status `done` means every item in the brief's Acceptance section is met, and every unresolved review thread is listed with an answer. The verifier's pass is the orchestrator's gate, not yours; report `done` without waiting for it. If an acceptance item is unmet, report `blocked` or `needs-decision`.

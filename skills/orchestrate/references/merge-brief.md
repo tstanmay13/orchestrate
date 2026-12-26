@@ -19,7 +19,7 @@ Write one per PR before asking the human to merge. The reader is the person who 
 Still unverified: <what nobody has run yet, and what would prove it.>
 
 ## Decisions made along the way
-<Each choice, the alternative rejected, and why, in one line each. Mark any that are hard to reverse.>
+<Every entry from the report's "Choices made", later fix rounds included, plus the run's own decisions on this unit: what was chosen, the other options, and why, in one or two lines each. What a user sees comes first. Say which ones the human didn't ask for, so they can change any of them before merging, and mark any that are hard to reverse.>
 
 ## Read these lines
 <The 2 to 5 places a reviewer should look hardest, with file:line, and what could go wrong there.>
